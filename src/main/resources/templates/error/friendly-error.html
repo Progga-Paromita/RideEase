@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle != null ? pageTitle : 'Notice'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container-narrow">
+    <div class="card" style="text-align:center;padding:2.4rem 1.6rem;">
+        <h1 style="margin-bottom:0.65rem;"
+            th:text="${friendlyHeading != null ? friendlyHeading : 'Something went wrong, please try again'}">
+            Something went wrong, please try again
+        </h1>
+        <p class="subtitle" style="margin-bottom:1.5rem;"
+           th:text="${friendlyMessage != null ? friendlyMessage : 'Please return to the home page and try again.'}">
+            Please return to the home page and try again.
+        </p>
+        <a th:href="@{/}" class="btn btn-primary">Back to Home</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

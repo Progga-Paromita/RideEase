@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your trips')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Your trips</h1>
+            <p class="subtitle">All of your past and current rides in one place.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/passenger/book}">Book a ride</a>
+    </div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(trips)}" class="empty-state">
+            <p style="font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;">No trips yet</p>
+            <p style="margin-bottom:1rem;">Ready for your first ride around Khulna?</p>
+            <a class="btn btn-primary btn-sm" th:href="@{/passenger/book}">Book a ride</a>
+        </div>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(trips)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Route</th>
+                    <th>Vehicle</th>
+                    <th>Fare</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${trips}">
+                    <td th:text="${#temporals.format(t.requestedAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                    <td>
+                        <strong th:text="${t.pickupPlaceName}"></strong> &rarr;
+                        <strong th:text="${t.dropoffPlaceName}"></strong>
+                    </td>
+                    <td th:text="${t.vehicleLabel}"></td>
+                    <td th:text="'Tk ' + ${t.fare}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${t.status.name() == 'COMPLETED' ? 'badge-success' : (t.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-info')}"
+                              th:text="${t.statusText}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${t.paid}" class="badge badge-success">Paid</span>
+                        <span th:if="${!t.paid and t.status.name() == 'COMPLETED'}" class="badge badge-warning">Unpaid</span>
+                        <span th:if="${t.status.name() != 'COMPLETED'}" class="subtitle">&mdash;</span>
+                    </td>
+                    <td>
+                        <a class="btn btn-outline btn-sm" th:href="@{/passenger/track/{id}(id=${t.id})}">Details</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
