@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Driver Applications')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Drivers &amp; applications</h1>
+            <p class="subtitle">Review pending driver applications and inspect approved drivers.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <h2>Pending applications (<span th:text="${#lists.size(pendingDrivers)}">0</span>)</h2>
+        <div th:if="${#lists.isEmpty(pendingDrivers)}" class="empty-state">
+            No pending driver applications right now.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(pendingDrivers)}">
+            <div th:each="d : ${pendingDrivers}" style="padding:1rem 0;border-bottom:1px solid #e2e8f0;">
+                <div class="page-header" style="margin-bottom:0.5rem;">
+                    <div>
+                        <strong style="font-size:1.08rem;" th:text="${d.name}">Driver</strong>
+                        <span class="subtitle" th:text="' (' + ${d.email} + ' · ' + ${d.phone} + ')'"></span>
+                        <div class="subtitle" style="margin-top:0.25rem;">
+                            License: <strong th:text="${d.licenseNumber}"></strong> &middot;
+                            National ID: <strong th:text="${d.nationalId}"></strong> &middot;
+                            Vehicle: <strong th:text="${d.vehicleLabel + ' — ' + d.vehicleModel + ' (' + d.plateNumber + ', ' + d.seatCount + ' seats)'}"></strong>
+                        </div>
+                    </div>
+                    <form th:action="@{/admin/drivers/{id}/approve(id=${d.id})}" method="post">
+                        <button type="submit" class="btn btn-primary btn-sm">Approve driver</button>
+                    </form>
+                </div>
+
+                <form th:action="@{/admin/drivers/{id}/reject(id=${d.id})}" method="post"
+                      style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+                    <input type="text" name="reason" class="form-control" style="max-width:360px;"
+                           placeholder="Reason for declining (required)" required>
+                    <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>All registered drivers</h2>
+        <div th:if="${#lists.isEmpty(allDrivers)}" class="empty-state">No drivers registered yet.</div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(allDrivers)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>License</th>
+                    <th>Vehicle</th>
+                    <th>Rating</th>
+                    <th>Review status</th>
+                    <th>Availability</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${allDrivers}">
+                    <td>
+                        <strong th:text="${d.name}"></strong>
+                        <div class="subtitle" th:text="${d.phone}"></div>
+                    </td>
+                    <td th:text="${d.licenseNumber}"></td>
+                    <td th:text="${d.vehicleLabel + ' · ' + d.vehicleModel + ' (' + d.plateNumber + ')'}"></td>
+                    <td th:text="${d.averageRating > 0 ? d.averageRating + ' / 5' : 'New'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${d.approvalStatus.name() == 'APPROVED' ? 'badge-success' : (d.approvalStatus.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                              th:text="${d.approvalStatusText}"></span>
+                    </td>
+                    <td th:text="${d.online ? 'Online' : 'Offline'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
