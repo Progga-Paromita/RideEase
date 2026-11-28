@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — RideEase'">RideEase</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="navbar" th:fragment="navbar">
+    <div class="navbar-inner">
+        <a class="brand" th:href="@{/}">RideEase</a>
+
+        <nav class="nav-links">
+            <th:block sec:authorize="isAnonymous()">
+                <a th:href="@{/}">Home</a>
+                <a class="nav-portal-link" th:href="@{/login(portal='passenger')}">Passenger Login</a>
+                <a class="nav-portal-link" th:href="@{/login(portal='driver')}">Driver Login</a>
+                <a class="nav-portal-link nav-portal-admin" th:href="@{/login(portal='admin')}">Admin Login</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('PASSENGER')">
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/passenger/home}">Dashboard</a>
+                <a th:href="@{/passenger/book}">Book a ride</a>
+                <a th:href="@{/passenger/trips}">Your trips</a>
+                <a th:href="@{/passenger/favorites}">Favorite places</a>
+                <a th:href="@{/passenger/complaints}">Help &amp; support</a>
+                <a th:href="@{/passenger/profile}">Profile</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('DRIVER')">
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/driver/home}">Driver home</a>
+                <a th:href="@{/driver/requests}">Ride requests</a>
+                <a th:href="@{/driver/earnings}">Earnings</a>
+                <a th:href="@{/driver/profile}">Profile</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/admin/dashboard}">Dashboard</a>
+                <a th:href="@{/admin/users}">Users</a>
+                <a th:href="@{/admin/drivers}">Drivers</a>
+                <a th:href="@{/admin/prices}">Prices</a>
+                <a th:href="@{/admin/places}">Places</a>
+                <a th:href="@{/admin/complaints}">Support messages</a>
+            </th:block>
+
+            <th:block sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+</div>
+
+<footer th:fragment="footer">
+    <div class="footer-inner">
+        <div>
+            <strong>RideEase</strong> &mdash; Urban Mobility &amp; Ride-Booking Platform, Khulna
+        </div>
+        <div class="footer-links" sec:authorize="isAnonymous()">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/login(portal='passenger')}">Passenger Login</a>
+            <a th:href="@{/login(portal='driver')}">Driver Login</a>
+            <a th:href="@{/login(portal='admin')}">Admin Login</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
