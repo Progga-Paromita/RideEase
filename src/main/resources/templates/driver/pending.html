@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Application Status')}"></head>
+<body>
+<header class="navbar">
+    <div class="navbar-inner">
+        <a class="brand" th:href="@{/}">RideEase</a>
+        <div class="nav-links">
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="container-narrow">
+    <div class="card" style="text-align:center;padding:2.2rem 1.6rem;">
+        <h1 style="margin-bottom:0.65rem;">Your application is being reviewed</h1>
+        <p class="subtitle" th:if="${driver.approvalStatus.name() == 'PENDING'}" style="margin-bottom:1.25rem;">
+            Thank you for applying to drive with RideEase, <span th:text="${driver.name}">Driver</span>.
+            Our team is checking your license and vehicle details. Please check back soon!
+        </p>
+        <div class="alert alert-danger" th:if="${driver.approvalStatus.name() == 'REJECTED'}" style="text-align:left;">
+            <strong>Update from our team:</strong>
+            <span th:text="${driver.rejectionReason != null ? driver.rejectionReason : 'Your application could not be approved at this time.'}"></span>
+        </div>
+
+        <div style="text-align:left;background:#f8fafc;padding:1rem;border-radius:8px;border:1px solid #e2e8f0;margin-top:1rem;">
+            <p><strong>License:</strong> <span th:text="${driver.licenseNumber}"></span></p>
+            <p><strong>Vehicle:</strong> <span th:text="${driver.vehicleModel + ' (' + driver.plateNumber + ')'}"></span></p>
+            <p><strong>Status:</strong> <span class="badge badge-warning" th:text="${driver.approvalStatusText}">Under review</span></p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

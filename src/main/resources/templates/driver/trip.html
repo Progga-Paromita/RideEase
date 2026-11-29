@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Trip')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container" style="max-width:780px;">
+    <div class="page-header">
+        <div>
+            <h1>Trip management</h1>
+            <p class="subtitle">Update the trip progress as you pick up and drop off your passenger.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" th:href="@{/driver/home}">Driver home</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <div class="page-header" style="margin-bottom:0.75rem;">
+            <div>
+                <h2 style="margin-bottom:0.2rem;">
+                    <span th:text="${ride.pickupPlaceName}">Pickup</span> &rarr;
+                    <span th:text="${ride.dropoffPlaceName}">Drop-off</span>
+                </h2>
+                <p class="subtitle">
+                    Passenger: <strong th:text="${ride.passengerName}"></strong>
+                    (Phone: <span th:text="${ride.passengerPhone}"></span>)
+                </p>
+            </div>
+            <span class="badge"
+                  th:classappend="${ride.status.name() == 'COMPLETED' ? 'badge-success' : (ride.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-info')}"
+                  th:text="${ride.statusText}">Driver accepted</span>
+        </div>
+
+        <div class="grid grid-3" style="margin:1rem 0;">
+            <div class="stat-card">
+                <div class="stat-label">Distance</div>
+                <div class="stat-value" style="font-size:1.3rem;" th:text="${ride.distanceKm} + ' km'"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Passenger Fare (Cash)</div>
+                <div class="stat-value" style="font-size:1.3rem;" th:text="'Tk ' + ${ride.fare}"></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Your Earnings</div>
+                <div class="stat-value" style="font-size:1.3rem;" th:text="'Tk ' + ${ride.driverEarning}"></div>
+            </div>
+        </div>
+
+        <div th:if="${ride.status.name() == 'ACCEPTED'}" style="margin-top:1rem;">
+            <form th:action="@{/driver/trip/{id}/start(id=${ride.id})}" method="post">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Start trip</button>
+            </form>
+        </div>
+
+        <div th:if="${ride.status.name() == 'IN_TRANSIT'}" style="margin-top:1rem;">
+            <form th:action="@{/driver/trip/{id}/complete(id=${ride.id})}" method="post">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Complete trip</button>
+            </form>
+        </div>
+
+        <div th:if="${ride.status.name() == 'COMPLETED'}" class="alert alert-success" style="margin-top:1rem;">
+            This trip is complete! Please collect <strong>Tk <span th:text="${ride.fare}"></span></strong> in cash from the passenger.
+            <span th:if="${ride.paid}"> (Marked as paid)</span>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
