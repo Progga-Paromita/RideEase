@@ -17,8 +17,9 @@
             <p class="hero-line">Bikes and cars across twelve Khulna landmarks with cash payment on arrival.</p>
 
             <div class="hero-cta" sec:authorize="isAnonymous()">
-                <a class="btn btn-primary btn-lg" th:href="@{/register}">Book a ride</a>
-                <a class="btn btn-outline btn-lg" th:href="@{/register/driver}">Drive with us</a>
+                <a class="btn btn-primary btn-lg" th:href="@{/login(type='passenger')}">Passenger login</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/login(type='driver')}">Driver login</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/login(type='admin')}">Admin login</a>
             </div>
             <div class="hero-cta" sec:authorize="hasRole('PASSENGER')">
                 <a class="btn btn-primary btn-lg" th:href="@{/passenger/book}">Book a ride</a>
