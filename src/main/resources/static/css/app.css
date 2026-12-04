@@ -540,8 +540,8 @@ a:hover {
 }
 
 .app-main {
-    padding: var(--s-8) var(--s-12);
-    max-width: 1120px;
+    padding: var(--s-8) var(--s-8);
+    max-width: 1320px;
     width: 100%;
 }
 
@@ -1181,6 +1181,25 @@ a:hover {
     flex-wrap: wrap;
 }
 
+.row-actions-end {
+    justify-content: flex-end;
+}
+
+.cell-numeric {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cell-actions {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.panel-sticky {
+    position: sticky;
+    top: 88px;
+}
+
 /* Flat List Rows & Inline Add Row */
 .inline-add-bar {
     display: grid;
@@ -1477,8 +1496,8 @@ a:hover {
 
 .places-layout {
     display: grid;
-    grid-template-columns: minmax(260px, 4fr) minmax(0, 8fr);
-    gap: var(--s-8);
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: var(--s-6);
     align-items: start;
 }
 
