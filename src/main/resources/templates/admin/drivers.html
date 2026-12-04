@@ -48,21 +48,34 @@
         <section th:if="${!#lists.isEmpty(pendingDrivers)}">
             <span class="eyebrow">Pending review</span>
             <ul class="flat-list">
-                <li class="flat-row" th:each="d : ${pendingDrivers}">
-                    <div class="flat-row-main">
-                        <span class="flat-row-title" th:text="${d.name + ' (' + d.email + ')'}">Driver</span>
-                        <span class="flat-row-meta"
-                              th:text="'License ' + ${d.licenseNumber} + ' · NID ' + ${d.nationalId} + ' · ' + ${d.vehicleLabel} + ' ' + ${d.vehicleModel} + ' (' + ${d.plateNumber} + ')'">Details</span>
+                <li class="pending-item" th:each="d : ${pendingDrivers}">
+                    <div class="pending-item-top">
+                        <div class="flat-row-main">
+                            <span class="flat-row-title" th:text="${d.name + ' (' + d.email + ')'}">Driver</span>
+                            <span class="flat-row-meta"
+                                  th:text="'License ' + ${d.licenseNumber} + ' · NID ' + ${d.nationalId} + ' · ' + ${d.vehicleLabel} + ' ' + ${d.vehicleModel} + ' (' + ${d.plateNumber} + ')'">Details</span>
+                        </div>
+                        <div class="row-actions">
+                            <form th:action="@{/admin/drivers/{id}/approve(id=${d.id})}" method="post" class="nav-form">
+                                <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                            </form>
+                            <button type="button" class="btn btn-danger-outline btn-sm"
+                                    th:attr="data-target='decline-' + ${d.id}"
+                                    onclick="toggleDeclineDrawer(this.getAttribute('data-target'))">Decline</button>
+                        </div>
                     </div>
-                    <div class="row-actions">
-                        <form th:action="@{/admin/drivers/{id}/approve(id=${d.id})}" method="post" class="nav-form">
-                            <button type="submit" class="btn btn-primary btn-sm">Approve</button>
-                        </form>
-                        <form th:action="@{/admin/drivers/{id}/reject(id=${d.id})}" method="post" class="inline-reject-form">
-                            <input type="text" name="reason" class="input" required placeholder="Decline reason">
-                            <button type="submit" class="btn btn-danger-outline btn-sm">Decline</button>
-                        </form>
-                    </div>
+
+                    <form th:id="'decline-' + ${d.id}"
+                          th:action="@{/admin/drivers/{id}/reject(id=${d.id})}"
+                          method="post"
+                          class="decline-drawer hidden">
+                        <label th:for="'reason-' + ${d.id}" class="sr-only">Decline reason</label>
+                        <input th:id="'reason-' + ${d.id}" type="text" name="reason" class="input" required placeholder="Reason for declining">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Confirm decline</button>
+                        <button type="button" class="btn btn-outline btn-sm"
+                                th:attr="data-target='decline-' + ${d.id}"
+                                onclick="toggleDeclineDrawer(this.getAttribute('data-target'))">Cancel</button>
+                    </form>
                 </li>
             </ul>
         </section>
@@ -115,6 +128,16 @@
 </div>
 
 <script>
+    function toggleDeclineDrawer(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isHidden = el.classList.toggle('hidden');
+        if (!isHidden) {
+            const input = el.querySelector('input[name="reason"]');
+            if (input) input.focus();
+        }
+    }
+
     function filterDriverTable() {
         const q = document.getElementById('driverSearch').value.trim().toLowerCase();
         document.querySelectorAll('#driversTable tbody tr').forEach(function (row) {
