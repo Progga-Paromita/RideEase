@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Khulna Rides')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main>
+    <section class="hero-section">
+        <div class="hero-copy">
+            <span class="eyebrow">Khulna</span>
+            <h1 class="hero-headline">
+                Point-to-point rides.<br>
+                <span class="hero-headline-muted">Upfront fares, every trip.</span>
+            </h1>
+            <p class="hero-line">Bikes and cars across twelve Khulna landmarks with cash payment on arrival.</p>
+
+            <div class="hero-cta" sec:authorize="hasRole('PASSENGER')">
+                <a class="btn btn-primary btn-lg" th:href="@{/passenger/book}">Book a ride</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/passenger/trips}">Trips</a>
+            </div>
+            <div class="hero-cta" sec:authorize="hasRole('DRIVER')">
+                <a class="btn btn-primary btn-lg" th:href="@{/driver/requests}">Requests</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/driver/home}">Driver home</a>
+            </div>
+            <div class="hero-cta" sec:authorize="hasRole('ADMIN')">
+                <a class="btn btn-primary btn-lg" th:href="@{/admin/drivers}">Admin panel</a>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-illustration">
+                <svg viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path class="svg-route-base" d="M36 206C82 198 94 142 148 134C202 126 226 76 284 54" stroke-width="2.5" stroke-dasharray="6 6"/>
+                    <path class="svg-route-active" d="M36 206C82 198 94 142 148 134" stroke-width="3"/>
+                    <circle class="svg-node-dark" cx="36" cy="206" r="8"/>
+                    <circle class="svg-node-accent" cx="148" cy="134" r="10"/>
+                    <circle class="svg-node-core" cx="148" cy="134" r="4"/>
+                    <circle class="svg-node-dark" cx="284" cy="54" r="8"/>
+                    <rect class="svg-tag-light" x="20" y="222" width="84" height="22" rx="11"/>
+                    <text class="svg-text-dark" x="62" y="237" text-anchor="middle" font-size="11" font-weight="600">KUET Gate</text>
+                    <rect class="svg-tag-dark" x="204" y="18" width="96" height="22" rx="11"/>
+                    <text class="svg-text-light" x="252" y="33" text-anchor="middle" font-size="11" font-weight="600">Dakbangla</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <span class="eyebrow">How it works</span>
+        <div class="steps-strip">
+            <div class="step-item">
+                <span class="step-num">01</span>
+                <span class="step-label">Choose pickup and drop-off</span>
+            </div>
+            <div class="step-item">
+                <span class="step-num">02</span>
+                <span class="step-label">Match a verified driver</span>
+            </div>
+            <div class="step-item">
+                <span class="step-num">03</span>
+                <span class="step-label">Pay cash on arrival</span>
+            </div>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Places covered</span>
+                <span class="stat-v stat-v-accent" th:text="${#lists.size(places)}">12</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Base fare</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.baseFare}">Tk 30.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Bike rate</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.bikePerKm} + '/km'">Tk 12.00/km</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Car rate</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.carPerKm} + '/km'">Tk 25.00/km</span>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

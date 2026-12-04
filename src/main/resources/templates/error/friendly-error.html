@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle != null ? pageTitle : 'Error'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+
+<main class="error-screen">
+    <span class="eyebrow">RideEase</span>
+    <h1 class="page-title"
+        th:text="${friendlyHeading != null ? friendlyHeading : 'Something went wrong, please try again'}">
+        Something went wrong, please try again
+    </h1>
+    <a th:href="@{/}" class="btn btn-primary">Go home</a>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

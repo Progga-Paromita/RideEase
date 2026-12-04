@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Drivers')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Fleet</span>
+                <h1 class="page-title">Drivers</h1>
+            </div>
+        </div>
+
+        <section class="account-lookup">
+            <span class="eyebrow">Account access</span>
+            <form th:action="@{/admin/drivers}" method="get" class="account-lookup-form">
+                <label for="accountQuery" class="sr-only">Name, email or phone</label>
+                <input id="accountQuery" name="accountQuery" type="text" class="input"
+                       th:value="${accountQuery}" placeholder="Search name, email or phone">
+                <button type="submit" class="btn btn-outline btn-sm">Find account</button>
+                <a th:if="${accountSearchPerformed}" th:href="@{/admin/drivers}" class="muted">Clear</a>
+            </form>
+
+            <div class="account-lookup-result" th:if="${searchedAccount != null}">
+                <div class="flat-row-main">
+                    <span class="flat-row-title" th:text="${searchedAccount.name}">Name</span>
+                    <span class="flat-row-meta"
+                          th:text="${searchedAccount.email + ' · ' + searchedAccount.phone + ' · ' + (searchedAccount.active ? 'Active' : 'Paused')}">Meta</span>
+                </div>
+                <form th:action="@{/admin/users/{id}/status(id=${searchedAccount.id})}" method="post" class="nav-form">
+                    <input type="hidden" name="active" th:value="${!searchedAccount.active}">
+                    <input type="hidden" name="returnTo" th:value="'/admin/drivers?accountQuery=' + ${accountQuery}">
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${searchedAccount.active ? ' btn-danger-outline' : ' btn-primary'}"
+                            th:text="${searchedAccount.active ? 'Pause' : 'Reactivate'}">Pause</button>
+                </form>
+            </div>
+            <p class="muted section-spacer" th:if="${accountSearchPerformed == true and searchedAccount == null}">
+                No matching account found.
+            </p>
+        </section>
+
+        <section th:if="${!#lists.isEmpty(pendingDrivers)}">
+            <span class="eyebrow">Pending review</span>
+            <ul class="flat-list">
+                <li class="pending-item" th:each="d : ${pendingDrivers}">
+                    <div class="pending-item-top">
+                        <div class="flat-row-main">
+                            <span class="flat-row-title" th:text="${d.name + ' (' + d.email + ')'}">Driver</span>
+                            <span class="flat-row-meta"
+                                  th:text="'License ' + ${d.licenseNumber} + ' · NID ' + ${d.nationalId} + ' · ' + ${d.vehicleLabel} + ' ' + ${d.vehicleModel} + ' (' + ${d.plateNumber} + ')'">Details</span>
+                        </div>
+                        <div class="row-actions">
+                            <form th:action="@{/admin/drivers/{id}/approve(id=${d.id})}" method="post" class="nav-form">
+                                <button type="submit" class="btn btn-primary btn-sm">Approve</button>
+                            </form>
+                            <button type="button" class="btn btn-danger-outline btn-sm"
+                                    th:attr="data-target='decline-' + ${d.id}"
+                                    onclick="toggleDeclineDrawer(this.getAttribute('data-target'))">Decline</button>
+                        </div>
+                    </div>
+
+                    <form th:id="'decline-' + ${d.id}"
+                          th:action="@{/admin/drivers/{id}/reject(id=${d.id})}"
+                          method="post"
+                          class="decline-drawer hidden">
+                        <label th:for="'reason-' + ${d.id}" class="sr-only">Decline reason</label>
+                        <input th:id="'reason-' + ${d.id}" type="text" name="reason" class="input" required placeholder="Reason for declining">
+                        <button type="submit" class="btn btn-danger-outline btn-sm">Confirm decline</button>
+                        <button type="button" class="btn btn-outline btn-sm"
+                                th:attr="data-target='decline-' + ${d.id}"
+                                onclick="toggleDeclineDrawer(this.getAttribute('data-target'))">Cancel</button>
+                    </form>
+                </li>
+            </ul>
+        </section>
+
+        <section class="section-spacer">
+            <div class="table-toolbar">
+                <span class="eyebrow">All drivers</span>
+                <input type="search" id="driverSearch" class="input table-search" placeholder="Filter drivers" oninput="filterDriverTable()">
+            </div>
+
+            <div th:if="${#lists.isEmpty(allDrivers)}" class="empty-block">
+                <p class="empty-line">No drivers registered yet.</p>
+            </div>
+
+            <div class="table-container" th:if="${!#lists.isEmpty(allDrivers)}">
+                <table class="data-table stack-mobile" id="driversTable">
+                    <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>License</th>
+                        <th>Vehicle</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${allDrivers}">
+                        <td data-label="Driver">
+                            <div class="flat-row-main">
+                                <span class="flat-row-title" th:text="${d.name}"></span>
+                                <span class="flat-row-meta" th:text="${d.phone}"></span>
+                            </div>
+                        </td>
+                        <td data-label="License" th:text="${d.licenseNumber}"></td>
+                        <td data-label="Vehicle" th:text="${d.vehicleLabel + ' · ' + d.vehicleModel + ' (' + d.plateNumber + ')'}"></td>
+                        <td data-label="Rating" th:text="${d.averageRating > 0 ? d.averageRating + ' / 5' : '—'}"></td>
+                        <td data-label="Status">
+                            <span class="pill"
+                                  th:classappend="${d.approvalStatus.name() == 'APPROVED' ? ' pill-completed' : (d.approvalStatus.name() == 'REJECTED' ? ' pill-cancelled' : '')}"
+                                  th:text="${d.approvalStatusText}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    function toggleDeclineDrawer(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isHidden = el.classList.toggle('hidden');
+        if (!isHidden) {
+            const input = el.querySelector('input[name="reason"]');
+            if (input) input.focus();
+        }
+    }
+
+    function filterDriverTable() {
+        const q = document.getElementById('driverSearch').value.trim().toLowerCase();
+        document.querySelectorAll('#driversTable tbody tr').forEach(function (row) {
+            row.classList.toggle('hidden', q.length > 0 && row.textContent.toLowerCase().indexOf(q) === -1);
+        });
+    }
+</script>
+</body>
+</html>

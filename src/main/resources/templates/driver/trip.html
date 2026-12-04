@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trip')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Trip</span>
+                <h1 class="page-title" th:text="${ride.pickupPlaceName + ' to ' + ride.dropoffPlaceName}">Trip</h1>
+            </div>
+            <span class="pill"
+                  th:classappend="${ride.status.name() == 'COMPLETED' ? ' pill-completed' : (ride.status.name() == 'CANCELLED' ? ' pill-cancelled' : '')}"
+                  th:text="${ride.statusText}">Status</span>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Distance</span>
+                <span class="stat-v" th:text="${ride.distanceKm + ' km'}">0 km</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Cash fare</span>
+                <span class="stat-v" th:text="'Tk ' + ${ride.fare}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">You keep</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${ride.driverEarning}">Tk 0.00</span>
+            </div>
+        </div>
+
+        <div class="track-grid">
+            <div class="detail-panel">
+                <span class="eyebrow">Passenger</span>
+                <div class="detail-list">
+                    <div class="detail-pair">
+                        <span class="detail-k">Name</span>
+                        <span class="detail-v" th:text="${ride.passengerName}">Name</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Phone</span>
+                        <span class="detail-v" th:text="${ride.passengerPhone}">Phone</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Payment</span>
+                        <span class="detail-v" th:text="${ride.paid ? 'Paid' : 'Cash on arrival'}">Cash</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <form th:if="${ride.status.name() == 'ACCEPTED'}" th:action="@{/driver/trip/{id}/start(id=${ride.id})}" method="post">
+                    <button type="submit" class="btn btn-primary btn-lg btn-full">Start trip</button>
+                </form>
+                <form th:if="${ride.status.name() == 'IN_TRANSIT'}" th:action="@{/driver/trip/{id}/complete(id=${ride.id})}" method="post">
+                    <button type="submit" class="btn btn-primary btn-lg btn-full">Complete trip</button>
+                </form>
+                <div th:if="${ride.status.name() == 'COMPLETED'}" class="inline-notice">
+                    Collect <strong th:text="'Tk ' + ${ride.fare}">Tk 0.00</strong> in cash.
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

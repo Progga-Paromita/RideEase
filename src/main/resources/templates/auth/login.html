@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="auth-split">
+    <aside class="auth-brand-panel">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="auth-brand-copy">
+            <p class="auth-brand-headline">Everyday rides across Khulna.</p>
+        </div>
+        <span class="auth-brand-foot">Khulna City</span>
+    </aside>
+
+    <main class="auth-form-panel">
+        <div class="auth-form-inner">
+            <div class="auth-switch-row" role="tablist" aria-label="Account type">
+                <button type="button" class="auth-switch-link" id="opt-passenger" onclick="setLoginType('passenger')">Passenger login</button>
+                <button type="button" class="auth-switch-link" id="opt-driver" onclick="setLoginType('driver')">Driver login</button>
+                <button type="button" class="auth-switch-link" id="opt-admin" onclick="setLoginType('admin')">Admin login</button>
+            </div>
+
+            <div class="auth-form-head">
+                <h1 class="page-title" id="loginHeading">Passenger login</h1>
+            </div>
+
+            <div th:if="${param.paused}" class="inline-error">
+                Your account is paused. Please contact support.
+            </div>
+            <div th:if="${param.error}" class="inline-error">
+                Email or password is incorrect.
+            </div>
+            <div th:if="${param.wrongType != null and param.wrongType[0] == 'passenger'}" class="inline-error">
+                This account is not a passenger account.
+            </div>
+            <div th:if="${param.wrongType != null and param.wrongType[0] == 'driver'}" class="inline-error">
+                This account is not a driver account.
+            </div>
+            <div th:if="${param.wrongType != null and param.wrongType[0] == 'admin'}" class="inline-error">
+                This account is not an admin account.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" id="loginTypeInput" name="loginType" value="passenger">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" class="input" required autofocus autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" class="input" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full">Sign in as passenger</button>
+            </form>
+
+            <div class="auth-foot-link" id="signupPassengerRow">
+                <a th:href="@{/register}">Create account</a>
+            </div>
+            <div class="auth-foot-link hidden" id="signupDriverRow">
+                <a th:href="@{/register/driver}">Apply to drive</a>
+            </div>
+            <div class="auth-foot-link">
+                <a class="btn btn-outline btn-sm" th:href="@{/}">Back to website</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    const initialType = /*[[${param.type != null ? param.type[0] : (param.portal != null ? param.portal[0] : 'passenger')}]]*/ 'passenger';
+
+    function setLoginType(type) {
+        const valid = (type === 'driver' || type === 'admin') ? type : 'passenger';
+        document.getElementById('loginTypeInput').value = valid;
+
+        ['passenger', 'driver', 'admin'].forEach(function (t) {
+            document.getElementById('opt-' + t).classList.toggle('active', t === valid);
+        });
+
+        const heading = document.getElementById('loginHeading');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+        const passRow = document.getElementById('signupPassengerRow');
+        const drvRow = document.getElementById('signupDriverRow');
+
+        passRow.classList.add('hidden');
+        drvRow.classList.add('hidden');
+
+        if (valid === 'driver') {
+            heading.textContent = 'Driver login';
+            submitBtn.textContent = 'Sign in as driver';
+            drvRow.classList.remove('hidden');
+        } else if (valid === 'admin') {
+            heading.textContent = 'Admin login';
+            submitBtn.textContent = 'Sign in as admin';
+        } else {
+            heading.textContent = 'Passenger login';
+            submitBtn.textContent = 'Sign in as passenger';
+            passRow.classList.remove('hidden');
+        }
+
+        if (window.history && window.history.replaceState) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('type', valid);
+            url.searchParams.delete('portal');
+            window.history.replaceState(null, '', url.pathname + url.search);
+        }
+    }
+
+    setLoginType(initialType);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Driver home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow" th:text="${driver.vehicleModel + ' · ' + driver.plateNumber}">Vehicle</span>
+                <h1 class="page-title" th:text="${driver.name}">Driver</h1>
+            </div>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Amount kept</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Completed trips</span>
+                <span class="stat-v" th:text="${earnings.completedTripsCount}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Average rating</span>
+                <span class="stat-v" th:text="${earnings.averageRating > 0 ? earnings.averageRating + ' / 5' : '—'}">—</span>
+            </div>
+        </div>
+
+        <div class="active-ride-strip" th:if="${activeRide != null}">
+            <div class="flat-row-main">
+                <span class="eyebrow">Active trip</span>
+                <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+                <span class="muted" th:text="${activeRide.passengerName + ' · ' + activeRide.statusText}">Passenger</span>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/driver/trip/{id}(id=${activeRide.id})}">Open trip</a>
+        </div>
+
+        <a th:if="${activeRide == null}" class="btn btn-primary" th:href="@{/driver/requests}">View requests</a>
+    </main>
+</div>
+</body>
+</html>

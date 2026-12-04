@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Settings</span>
+                <h1 class="page-title">Profile</h1>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <aside class="profile-aside">
+                <span class="avatar-circle avatar-circle-lg" th:text="${currentUserInitials}">D</span>
+                <div class="profile-name" th:text="${driver.name}">Driver</div>
+                <div class="muted" th:text="${driver.email}">email</div>
+                <div class="muted" th:if="${driver.createdAt != null}"
+                     th:text="'Joined ' + ${#temporals.format(driver.createdAt, 'MMM yyyy')}"></div>
+            </aside>
+
+            <div class="settings-sections">
+                <section class="settings-section">
+                    <div class="settings-section-head">
+                        <h2 class="section-title">Personal details</h2>
+                    </div>
+                    <form th:action="@{/driver/profile}" th:object="${profileForm}" method="post" class="settings-inline-form">
+                        <div class="field">
+                            <label for="name">Full name</label>
+                            <input id="name" type="text" th:field="*{name}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="phone">Phone</label>
+                            <input id="phone" type="text" th:field="*{phone}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    </form>
+                </section>
+
+                <section class="settings-section">
+                    <div class="settings-section-head">
+                        <h2 class="section-title">Vehicle and documents</h2>
+                    </div>
+                    <div class="detail-list">
+                        <div class="detail-pair">
+                            <span class="detail-k">License</span>
+                            <span class="detail-v" th:text="${driver.licenseNumber}"></span>
+                        </div>
+                        <div class="detail-pair">
+                            <span class="detail-k">National ID</span>
+                            <span class="detail-v" th:text="${driver.nationalId}"></span>
+                        </div>
+                        <div class="detail-pair">
+                            <span class="detail-k">Vehicle type</span>
+                            <span class="detail-v" th:text="${driver.vehicleLabel}"></span>
+                        </div>
+                        <div class="detail-pair">
+                            <span class="detail-k">Model</span>
+                            <span class="detail-v" th:text="${driver.vehicleModel}"></span>
+                        </div>
+                        <div class="detail-pair">
+                            <span class="detail-k">Plate number</span>
+                            <span class="detail-v" th:text="${driver.plateNumber}"></span>
+                        </div>
+                        <div class="detail-pair">
+                            <span class="detail-k">Seats</span>
+                            <span class="detail-v" th:text="${driver.seatCount}"></span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

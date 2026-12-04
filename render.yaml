@@ -1,0 +1,26 @@
+databases:
+  - name: rideease-postgres
+    databaseName: rideease
+    user: rideease_user
+    plan: free
+
+services:
+  - type: web
+    name: rideease-web
+    runtime: docker
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        fromDatabase:
+          name: rideease-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: rideease-postgres
+          property: password

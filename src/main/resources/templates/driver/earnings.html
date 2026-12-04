@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Earnings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Ledger</span>
+                <h1 class="page-title">Earnings</h1>
+            </div>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Total fares</span>
+                <span class="stat-v" th:text="'Tk ' + ${earnings.totalGrossFare}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Commission</span>
+                <span class="stat-v" th:text="'Tk ' + ${earnings.totalPlatformCommission}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Amount kept</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</span>
+            </div>
+        </div>
+
+        <p class="muted" th:text="${earnings.averageRating > 0 ? 'Average rating ' + earnings.averageRating + ' / 5 from ' + #lists.size(earnings.recentReviews) + ' reviews' : 'No ratings yet'}">Rating</p>
+
+        <section class="section-spacer">
+            <span class="eyebrow">Completed trips</span>
+            <div th:if="${#lists.isEmpty(earnings.completedTrips)}" class="empty-block">
+                <p class="empty-line">No completed trips yet.</p>
+                <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">View requests</a>
+            </div>
+            <div class="table-container" th:if="${!#lists.isEmpty(earnings.completedTrips)}">
+                <table class="data-table stack-mobile">
+                    <thead>
+                    <tr>
+                        <th>Route</th>
+                        <th>Fare</th>
+                        <th>Commission</th>
+                        <th>Kept</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${earnings.completedTrips}">
+                        <td data-label="Route" th:text="${t.pickupPlaceName + ' to ' + t.dropoffPlaceName}"></td>
+                        <td data-label="Fare" th:text="'Tk ' + ${t.fare}"></td>
+                        <td data-label="Commission" th:text="'Tk ' + ${t.commissionAmount}"></td>
+                        <td data-label="Kept"><strong th:text="'Tk ' + ${t.driverEarning}"></strong></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section-spacer" th:if="${!#lists.isEmpty(earnings.recentReviews)}">
+            <span class="eyebrow">Reviews</span>
+            <ul class="flat-list">
+                <li class="flat-row" th:each="rev : ${earnings.recentReviews}">
+                    <div class="flat-row-main">
+                        <span class="flat-row-title" th:text="${rev.passengerName}">Passenger</span>
+                        <span class="muted" th:text="${rev.comment}">Comment</span>
+                    </div>
+                    <strong th:text="${rev.stars + ' / 5'}">5 / 5</strong>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

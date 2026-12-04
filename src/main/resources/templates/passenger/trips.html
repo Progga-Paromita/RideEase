@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trips')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="page-wrap">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">History</span>
+            <h1 class="page-title">Trips</h1>
+        </div>
+        <a class="btn btn-primary" th:href="@{/passenger/book}">Book ride</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(trips)}" class="empty-block">
+        <p class="empty-line">No trips yet.</p>
+        <a class="btn btn-primary btn-sm" th:href="@{/passenger/book}">Book ride</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(trips)}">
+        <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab active" data-filter="ALL" onclick="filterTrips('ALL', this)">All</button>
+            <button type="button" class="filter-tab" data-filter="COMPLETED" onclick="filterTrips('COMPLETED', this)">Completed</button>
+            <button type="button" class="filter-tab" data-filter="CANCELLED" onclick="filterTrips('CANCELLED', this)">Cancelled</button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table stack-mobile" id="tripsTable">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Route</th>
+                    <th>Vehicle</th>
+                    <th>Fare</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${trips}" th:attr="data-status=${t.status.name()}">
+                    <td data-label="Date" th:text="${#temporals.format(t.requestedAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                    <td data-label="Route" th:text="${t.pickupPlaceName + ' to ' + t.dropoffPlaceName}"></td>
+                    <td data-label="Vehicle" th:text="${t.vehicleLabel}"></td>
+                    <td data-label="Fare" th:text="'Tk ' + ${t.fare}"></td>
+                    <td data-label="Status">
+                        <span class="pill"
+                              th:classappend="${t.status.name() == 'COMPLETED' ? ' pill-completed' : (t.status.name() == 'CANCELLED' ? ' pill-cancelled' : '')}"
+                              th:text="${t.statusText}"></span>
+                    </td>
+                    <td data-label="Payment">
+                        <span th:if="${t.paid}" class="pill pill-completed">Paid</span>
+                        <span th:if="${!t.paid and t.status.name() == 'COMPLETED'}" class="pill">Unpaid</span>
+                        <span th:if="${t.status.name() != 'COMPLETED'}" class="muted">&mdash;</span>
+                    </td>
+                    <td data-label="Action">
+                        <a class="btn btn-outline btn-sm" th:href="@{/passenger/track/{id}(id=${t.id})}">View</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    function filterTrips(status, btn) {
+        document.querySelectorAll('.filter-tab').forEach(function (t) {
+            t.classList.remove('active');
+        });
+        btn.classList.add('active');
+        document.querySelectorAll('#tripsTable tbody tr').forEach(function (row) {
+            const rowStatus = row.getAttribute('data-status');
+            const show = (status === 'ALL') || (rowStatus === status);
+            row.classList.toggle('hidden', !show);
+        });
+    }
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

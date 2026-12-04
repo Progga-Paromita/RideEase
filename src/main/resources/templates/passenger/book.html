@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book a ride')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="page-wrap">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Ride</span>
+            <h1 class="page-title">Book a ride</h1>
+        </div>
+    </div>
+
+    <div class="booking-grid">
+        <form th:action="@{/passenger/book}" th:object="${bookingForm}" method="post" id="bookingForm">
+            <div class="field">
+                <label for="pickupSelect">Pickup</label>
+                <select id="pickupSelect" th:field="*{pickupPlaceId}" class="select" required>
+                    <option value="">Select pickup</option>
+                    <option th:each="p : ${places}"
+                            th:value="${p.id}"
+                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude},data-name=${p.name}"
+                            th:text="${p.name + (p.area != null ? ' — ' + p.area : '')}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="dropoffSelect">Drop-off</label>
+                <select id="dropoffSelect" th:field="*{dropoffPlaceId}" class="select" required>
+                    <option value="">Select drop-off</option>
+                    <option th:each="p : ${places}"
+                            th:value="${p.id}"
+                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude},data-name=${p.name}"
+                            th:text="${p.name + (p.area != null ? ' — ' + p.area : '')}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Vehicle</label>
+                <div class="vehicle-tiles">
+                    <label class="vehicle-tile" id="tile-CAR">
+                        <input type="radio" th:field="*{vehicleType}" value="CAR" onchange="recalculateSummary()">
+                        <span class="vehicle-tile-name">Car</span>
+                        <span class="vehicle-tile-meta" th:text="'4 seats · Tk ' + ${pricing.carPerKm} + '/km'">4 seats</span>
+                    </label>
+                    <label class="vehicle-tile" id="tile-BIKE">
+                        <input type="radio" th:field="*{vehicleType}" value="BIKE" onchange="recalculateSummary()">
+                        <span class="vehicle-tile-name">Bike</span>
+                        <span class="vehicle-tile-meta" th:text="'1 seat · Tk ' + ${pricing.bikePerKm} + '/km'">1 seat</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="samePlaceError" class="inline-error hidden">
+                Pickup and drop-off must be different places.
+            </div>
+        </form>
+
+        <aside class="summary-sticky">
+            <span class="eyebrow">Summary</span>
+            <div class="summary-row">
+                <span class="muted">Pickup</span>
+                <strong id="sumPickup">&mdash;</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Drop-off</span>
+                <strong id="sumDropoff">&mdash;</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Vehicle</span>
+                <strong id="sumVehicle">Car</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Distance</span>
+                <strong id="sumDistance">&mdash;</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Payment</span>
+                <strong>Cash</strong>
+            </div>
+            <div class="summary-row summary-row-total">
+                <span>Estimated fare</span>
+                <span class="num-accent" id="sumFare">&mdash;</span>
+            </div>
+            <button type="submit" form="bookingForm" id="confirmBtn" class="btn btn-primary btn-full">
+                Book ride
+            </button>
+        </aside>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    const baseFare = /*[[${pricing.baseFare}]]*/ 30.0;
+    const bikePerKm = /*[[${pricing.bikePerKm}]]*/ 12.0;
+    const carPerKm = /*[[${pricing.carPerKm}]]*/ 25.0;
+
+    function selectPlace(selectId, placeId) {
+        const el = document.getElementById(selectId);
+        el.value = placeId;
+        recalculateSummary();
+    }
+
+    function selectedVehicle() {
+        const checked = document.querySelector('input[name="vehicleType"]:checked');
+        return checked ? checked.value : 'CAR';
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371.0;
+        const rad = function (d) { return d * Math.PI / 180.0; };
+        const dLat = rad(lat2 - lat1);
+        const dLon = rad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function recalculateSummary() {
+        const pickup = document.getElementById('pickupSelect');
+        const dropoff = document.getElementById('dropoffSelect');
+        const vehicle = selectedVehicle();
+        const sameErr = document.getElementById('samePlaceError');
+        const btn = document.getElementById('confirmBtn');
+
+        document.getElementById('tile-CAR').classList.toggle('selected', vehicle === 'CAR');
+        document.getElementById('tile-BIKE').classList.toggle('selected', vehicle === 'BIKE');
+        document.getElementById('sumVehicle').textContent = vehicle === 'BIKE' ? 'Bike' : 'Car';
+
+        const pOpt = pickup.options[pickup.selectedIndex];
+        const dOpt = dropoff.options[dropoff.selectedIndex];
+
+        document.getElementById('sumPickup').textContent = pickup.value ? pOpt.getAttribute('data-name') : '\u2014';
+        document.getElementById('sumDropoff').textContent = dropoff.value ? dOpt.getAttribute('data-name') : '\u2014';
+
+        if (!pickup.value || !dropoff.value) {
+            sameErr.classList.add('hidden');
+            document.getElementById('sumDistance').textContent = '\u2014';
+            document.getElementById('sumFare').textContent = '\u2014';
+            btn.disabled = false;
+            return;
+        }
+
+        if (pickup.value === dropoff.value) {
+            sameErr.classList.remove('hidden');
+            document.getElementById('sumDistance').textContent = '\u2014';
+            document.getElementById('sumFare').textContent = '\u2014';
+            btn.disabled = true;
+            return;
+        }
+
+        sameErr.classList.add('hidden');
+        btn.disabled = false;
+
+        const dist = Number(haversineKm(
+            parseFloat(pOpt.getAttribute('data-lat')),
+            parseFloat(pOpt.getAttribute('data-lon')),
+            parseFloat(dOpt.getAttribute('data-lat')),
+            parseFloat(dOpt.getAttribute('data-lon'))
+        ).toFixed(2));
+
+        const rate = vehicle === 'BIKE' ? Number(bikePerKm) : Number(carPerKm);
+        const fare = (Number(baseFare) + dist * rate).toFixed(2);
+
+        document.getElementById('sumDistance').textContent = dist.toFixed(2) + ' km';
+        document.getElementById('sumFare').textContent = 'Tk ' + fare;
+    }
+
+    document.getElementById('pickupSelect').addEventListener('change', recalculateSummary);
+    document.getElementById('dropoffSelect').addEventListener('change', recalculateSummary);
+    recalculateSummary();
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

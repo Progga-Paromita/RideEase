@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Application status')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+
+<main class="error-screen">
+    <span class="eyebrow">Driver application</span>
+    <h1 class="page-title"
+        th:text="${driver.approvalStatus.name() == 'REJECTED' ? 'Application not approved' : 'Your application is being reviewed'}">
+        Your application is being reviewed
+    </h1>
+
+    <div th:if="${driver.approvalStatus.name() == 'REJECTED'}" class="inline-error">
+        <span th:text="${driver.rejectionReason != null ? driver.rejectionReason : 'Application declined.'}"></span>
+    </div>
+
+    <div class="detail-panel section-spacer">
+        <div class="detail-list">
+            <div class="detail-pair">
+                <span class="detail-k">Name</span>
+                <span class="detail-v" th:text="${driver.name}">Driver</span>
+            </div>
+            <div class="detail-pair">
+                <span class="detail-k">License</span>
+                <span class="detail-v" th:text="${driver.licenseNumber}">License</span>
+            </div>
+            <div class="detail-pair">
+                <span class="detail-k">Vehicle</span>
+                <span class="detail-v" th:text="${driver.vehicleModel + ' (' + driver.plateNumber + ')'}">Vehicle</span>
+            </div>
+            <div class="detail-pair">
+                <span class="detail-k">Status</span>
+                <span class="detail-v" th:text="${driver.approvalStatusText}">Under review</span>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

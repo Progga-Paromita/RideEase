@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — RideEase'">RideEase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- Public & Passenger Slim Top Bar -->
+<header class="topbar" th:fragment="topbar">
+    <div class="topbar-inner">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+
+        <button type="button" class="menu-toggle" aria-label="Menu" onclick="document.getElementById('primaryNav').classList.toggle('open')">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+
+        <nav class="topbar-nav" id="primaryNav">
+            <th:block sec:authorize="isAnonymous()">
+                <a class="topbar-link" th:href="@{/login(type='passenger')}">Passenger login</a>
+                <a class="topbar-link" th:href="@{/login(type='driver')}">Driver login</a>
+                <a class="topbar-link" th:href="@{/login(type='admin')}">Admin login</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('PASSENGER')">
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/home'} ? ' active'" th:href="@{/passenger/home}">Home</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/book'} ? ' active'" th:href="@{/passenger/book}">Book</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/trips'} ? ' active'" th:href="@{/passenger/trips}">Trips</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/profile'} ? ' active'" th:href="@{/passenger/profile}">Profile</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('DRIVER')">
+                <a class="topbar-link" th:href="@{/driver/home}">Driver panel</a>
+            </th:block>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <a class="topbar-link" th:href="@{/admin/drivers}">Admin panel</a>
+            </th:block>
+        </nav>
+
+        <div class="topbar-actions">
+            <th:block sec:authorize="isAuthenticated()">
+                <span class="admin-badge" sec:authorize="hasRole('ADMIN')">Admin</span>
+                <span class="avatar-circle" sec:authorize="!hasRole('ADMIN')" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+                <form th:action="@{/logout}" method="post" class="nav-form">
+                    <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+                </form>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<!-- App Shell Slim Top Bar (Admin & Driver) -->
+<header class="topbar" th:fragment="shellTopbar">
+    <div class="topbar-inner topbar-fluid">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="topbar-actions">
+            <span class="admin-badge" sec:authorize="hasRole('ADMIN')">Admin</span>
+            <span class="avatar-circle" sec:authorize="!hasRole('ADMIN')" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+            <form th:action="@{/logout}" method="post" class="nav-form">
+                <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- Driver Left Sidebar -->
+<aside class="app-sidebar" th:fragment="driverSidebar">
+    <span class="sidebar-label">Driver</span>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/home'} ? ' active'" th:href="@{/driver/home}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Home</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/requests'} ? ' active'" th:href="@{/driver/requests}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Requests</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/earnings'} ? ' active'" th:href="@{/driver/earnings}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span>Earnings</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/profile'} ? ' active'" th:href="@{/driver/profile}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>
+        <span>Profile</span>
+    </a>
+</aside>
+
+<!-- Admin Left Sidebar -->
+<aside class="app-sidebar" th:fragment="adminSidebar">
+    <span class="sidebar-label">Operations</span>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/drivers'} ? ' active'" th:href="@{/admin/drivers}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>
+        <span>Drivers</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/prices'} ? ' active'" th:href="@{/admin/prices}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <span>Prices</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/places'} ? ' active'" th:href="@{/admin/places}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+        <span>Places</span>
+    </a>
+</aside>
+
+<!-- Auto-Dismiss Top-Right Flash Toast -->
+<div class="toast-stack" th:fragment="toasts" aria-live="polite">
+    <div th:if="${successMessage}" class="toast" data-toast>
+        <span th:text="${successMessage}">Saved.</span>
+        <button type="button" class="toast-close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="toast toast-error" data-toast>
+        <span th:text="${errorMessage}">Error.</span>
+        <button type="button" class="toast-close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    <script th:if="${successMessage != null or errorMessage != null}">
+        (function () {
+            setTimeout(function () {
+                document.querySelectorAll('[data-toast]').forEach(function (el) {
+                    el.classList.add('toast-hidden');
+                    setTimeout(function () { el.remove(); }, 300);
+                });
+            }, 4000);
+        })();
+    </script>
+</div>
+
+<!-- Simple Footer -->
+<footer class="site-footer" th:fragment="footer">
+    <div class="footer-inner">
+        <span>RideEase Khulna</span>
+    </div>
+</footer>
+
+</body>
+</html>

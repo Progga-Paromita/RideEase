@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Requests')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
+
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Incoming</span>
+                <h1 class="page-title">Requests</h1>
+            </div>
+            <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh</a>
+        </div>
+
+        <div class="active-ride-strip" th:if="${activeRide != null}">
+            <div class="flat-row-main">
+                <span class="eyebrow">Active trip</span>
+                <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/driver/trip/{id}(id=${activeRide.id})}">Open trip</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(requests)}" class="empty-block">
+            <p class="empty-line">No requests right now.</p>
+            <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh</a>
+        </div>
+
+        <ul class="flat-list" th:if="${!#lists.isEmpty(requests)}">
+            <li class="flat-row" th:each="r : ${requests}">
+                <div class="flat-row-main">
+                    <span class="flat-row-title" th:text="${r.pickupPlaceName + ' to ' + r.dropoffPlaceName}">Route</span>
+                    <span class="flat-row-meta" th:text="${r.passengerName + ' · ' + r.vehicleLabel + ' · ' + r.distanceKm + ' km'}">Meta</span>
+                </div>
+                <div class="row-actions">
+                    <span class="section-title num-accent" th:text="'Tk ' + ${r.fare}">Tk 0.00</span>
+                    <form th:action="@{/driver/requests/{id}/accept(id=${r.id})}" method="post" class="nav-form">
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                    </form>
+                    <form th:action="@{/driver/requests/{id}/decline(id=${r.id})}" method="post" class="nav-form">
+                        <button type="submit" class="btn btn-outline btn-sm">Decline</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </main>
+</div>
+<script>
+    setInterval(function () {
+        if (!document.hidden) {
+            window.location.reload();
+        }
+    }, 5000);
+</script>
+</body>
+</html>

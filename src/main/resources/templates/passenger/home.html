@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
+
+<main class="page-wrap">
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Passenger</span>
+            <h1 class="page-title" th:text="${user.name}">Home</h1>
+        </div>
+        <a class="btn btn-primary" th:href="@{/passenger/book}">Book ride</a>
+    </div>
+
+    <div class="active-ride-strip" th:if="${activeRide != null}">
+        <div class="flat-row-main">
+            <span class="eyebrow">Active trip</span>
+            <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+            <span class="muted" th:text="${activeRide.statusText + ' · Tk ' + activeRide.fare}">Status</span>
+        </div>
+        <a class="btn btn-primary btn-sm" th:href="@{/passenger/track/{id}(id=${activeRide.id})}">Track ride</a>
+    </div>
+
+    <div class="home-actions-row">
+        <a class="action-tile" th:href="@{/passenger/book}">
+            <span>Book ride</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a class="action-tile" th:href="@{/passenger/trips}">
+            <span>Trips</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+    </div>
+
+    <section class="section-spacer">
+        <span class="eyebrow">Updates</span>
+        <div th:if="${#lists.isEmpty(notifications)}" class="empty-block">
+            <p class="empty-line">No updates yet.</p>
+            <a class="btn btn-outline btn-sm" th:href="@{/passenger/book}">Book ride</a>
+        </div>
+        <ul class="flat-list" th:if="${!#lists.isEmpty(notifications)}">
+            <li class="flat-row" th:each="n : ${notifications}">
+                <span th:text="${n.message}">Update</span>
+                <span class="muted" th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
