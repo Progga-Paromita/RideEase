@@ -140,53 +140,11 @@ public class PassengerWebController {
         return "passenger/trips";
     }
 
-    @GetMapping("/favorites")
-    public String favorites(Model model) {
-        User user = authHelperService.getCurrentUser();
-        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
-        model.addAttribute("places", placeService.getActivePlaces());
-        model.addAttribute("favoriteForm", new FavoriteLocationDto.Request());
-        return "passenger/favorites";
-    }
-
-    @PostMapping("/favorites")
-    public String addFavorite(@Valid @ModelAttribute("favoriteForm") FavoriteLocationDto.Request form,
-                              BindingResult bindingResult,
-                              RedirectAttributes redirectAttributes,
-                              Model model) {
-        User user = authHelperService.getCurrentUser();
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
-            model.addAttribute("places", placeService.getActivePlaces());
-            return "passenger/favorites";
-        }
-        try {
-            userService.addFavoriteLocation(user.getId(), form);
-            redirectAttributes.addFlashAttribute("successMessage", "Saved to your favorite places.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/favorites";
-    }
-
-    @PostMapping("/favorites/{favId}/delete")
-    public String removeFavorite(@PathVariable Long favId, RedirectAttributes redirectAttributes) {
-        User user = authHelperService.getCurrentUser();
-        try {
-            userService.removeFavoriteLocation(user.getId(), favId);
-            redirectAttributes.addFlashAttribute("successMessage", "Removed from your favorite places.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/favorites";
-    }
-
     @GetMapping("/profile")
     public String profile(Model model) {
         User user = authHelperService.getCurrentUser();
         UserDto dto = userService.toDto(user);
         model.addAttribute("user", dto);
-        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
         model.addAttribute("profileForm", UserDto.UpdateRequest.builder()
                 .name(dto.getName())
                 .phone(dto.getPhone())
@@ -203,7 +161,6 @@ public class PassengerWebController {
         User user = authHelperService.getCurrentUser();
         if (bindingResult.hasErrors()) {
             model.addAttribute("user", userService.toDto(user));
-            model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
             return "passenger/profile";
         }
         try {
@@ -217,7 +174,6 @@ public class PassengerWebController {
 
     private void populateBookingModel(User user, Model model) {
         model.addAttribute("places", placeService.getActivePlaces());
-        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
         model.addAttribute("pricing", pricingService.getPricingSettings());
         model.addAttribute("vehicleTypes", VehicleType.values());
     }

@@ -347,7 +347,7 @@ class RideEaseIntegrationIT {
     }
 
     @Test
-    void placesAndFavoritesCrudOperationsWorkEndToEnd() throws Exception {
+    void placesCrudOperationsWorkEndToEnd() throws Exception {
         PlaceDto.Request newPlace = PlaceDto.Request.builder()
                 .name("Khulna University Gate")
                 .area("Gollamari")
@@ -364,21 +364,6 @@ class RideEaseIntegrationIT {
                 .andExpect(status().isCreated())
                 .andReturn();
         Long placeId = objectMapper.readTree(createdPlace.getResponse().getContentAsString()).get("id").asLong();
-
-        // Passenger saves as favorite and removes it
-        MvcResult favRes = mockMvc.perform(post("/api/users/" + passengerUser.getId() + "/favorite-locations")
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"placeId\":" + placeId + ",\"label\":\"University\"}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-        Long favId = objectMapper.readTree(favRes.getResponse().getContentAsString()).get("id").asLong();
-
-        mockMvc.perform(delete("/api/users/" + passengerUser.getId() + "/favorite-locations/" + favId)
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf()))
-                .andExpect(status().isNoContent());
 
         // Admin updates and deletes the unused place
         newPlace.setArea("KU Campus");

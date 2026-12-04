@@ -19,9 +19,9 @@
         <section class="account-lookup">
             <span class="eyebrow">Account access</span>
             <form th:action="@{/admin/drivers}" method="get" class="account-lookup-form">
-                <label for="accountQuery" class="sr-only">Email or phone</label>
+                <label for="accountQuery" class="sr-only">Name, email or phone</label>
                 <input id="accountQuery" name="accountQuery" type="text" class="input"
-                       th:value="${accountQuery}" placeholder="Search email or phone">
+                       th:value="${accountQuery}" placeholder="Search name, email or phone">
                 <button type="submit" class="btn btn-outline btn-sm">Find account</button>
                 <a th:if="${accountSearchPerformed}" th:href="@{/admin/drivers}" class="muted">Clear</a>
             </form>

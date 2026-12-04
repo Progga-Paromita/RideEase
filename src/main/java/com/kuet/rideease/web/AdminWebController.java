@@ -181,7 +181,8 @@ public class AdminWebController {
         model.addAttribute("accountQuery", accountQuery.trim());
         UserDto match = userService.getAllUsers().stream()
                 .filter(u -> u.getUserTypes() == null || !u.getUserTypes().contains("Admin"))
-                .filter(u -> (u.getEmail() != null && u.getEmail().toLowerCase().contains(q))
+                .filter(u -> (u.getName() != null && u.getName().toLowerCase().contains(q))
+                        || (u.getEmail() != null && u.getEmail().toLowerCase().contains(q))
                         || (u.getPhone() != null && u.getPhone().toLowerCase().contains(q)))
                 .findFirst()
                 .orElse(null);

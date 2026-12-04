@@ -79,20 +79,6 @@
                     <button type="submit" class="btn btn-outline btn-sm">Save</button>
                 </form>
             </section>
-
-            <section class="settings-section">
-                <div class="settings-section-head">
-                    <h2 class="section-title">Saved places</h2>
-                    <a class="btn btn-outline btn-sm" th:href="@{/passenger/favorites}">Manage</a>
-                </div>
-                <p class="muted" th:if="${#lists.isEmpty(favorites)}">No saved places yet.</p>
-                <ul class="flat-list" th:if="${!#lists.isEmpty(favorites)}">
-                    <li class="flat-row" th:each="fav : ${favorites}">
-                        <span class="flat-row-title" th:text="${fav.label}">Label</span>
-                        <span class="muted" th:text="${fav.placeName}">Place</span>
-                    </li>
-                </ul>
-            </section>
         </div>
     </div>
 </main>

@@ -24,13 +24,6 @@
                             th:attr="data-lat=${p.latitude},data-lon=${p.longitude},data-name=${p.name}"
                             th:text="${p.name + (p.area != null ? ' — ' + p.area : '')}"></option>
                 </select>
-                <div class="quick-chips" th:if="${!#lists.isEmpty(favorites)}">
-                    <button type="button" class="chip"
-                            th:each="fav : ${favorites}"
-                            th:attr="data-place-id=${fav.placeId}"
-                            onclick="selectPlace('pickupSelect', this.getAttribute('data-place-id'))"
-                            th:text="${fav.label}"></button>
-                </div>
             </div>
 
             <div class="field">
@@ -42,13 +35,6 @@
                             th:attr="data-lat=${p.latitude},data-lon=${p.longitude},data-name=${p.name}"
                             th:text="${p.name + (p.area != null ? ' — ' + p.area : '')}"></option>
                 </select>
-                <div class="quick-chips" th:if="${!#lists.isEmpty(favorites)}">
-                    <button type="button" class="chip"
-                            th:each="fav : ${favorites}"
-                            th:attr="data-place-id=${fav.placeId}"
-                            onclick="selectPlace('dropoffSelect', this.getAttribute('data-place-id'))"
-                            th:text="${fav.label}"></button>
-                </div>
             </div>
 
             <div class="field">
