@@ -513,3 +513,320 @@ footer {
         text-align: left;
     }
 }
+
+/* Single-Point Portal Login & Navigation Enhancements */
+html {
+    scroll-behavior: smooth;
+}
+
+.nav-links .nav-portal-link {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.nav-links .nav-portal-link:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+.nav-links .nav-portal-admin {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+}
+
+.portal-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+    background: #f1f5f9;
+    padding: 0.35rem;
+    border-radius: 10px;
+    margin-bottom: 1.35rem;
+}
+
+.portal-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.86rem;
+    padding: 0.55rem 0.4rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.portal-tab:hover {
+    color: var(--text);
+}
+
+.portal-tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.login-footer-prompt {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+/* Scrollable Academic / Professional Landing Page */
+.hero-split {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 2.75rem 2.25rem;
+    margin-bottom: 1.75rem;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+.hero-eyebrow {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+}
+
+.hero-split h1 {
+    font-size: 2.2rem;
+    line-height: 1.22;
+    margin-bottom: 0.9rem;
+    font-weight: 800;
+}
+
+.hero-split .hero-lead {
+    font-size: 1.04rem;
+    opacity: 0.93;
+    margin-bottom: 1.4rem;
+    max-width: 580px;
+}
+
+.hero-jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.2rem;
+}
+
+.hero-jump-links a {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+}
+
+.hero-jump-links a:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.hero-estimator {
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 1.4rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+}
+
+.hero-estimator h3 {
+    font-size: 1.08rem;
+    margin-bottom: 0.25rem;
+    color: var(--text);
+}
+
+.metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2.75rem;
+}
+
+.metric-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.metric-number {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.metric-caption {
+    font-size: 0.86rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 0.2rem;
+}
+
+.landing-section {
+    margin-bottom: 3rem;
+    scroll-margin-top: 84px;
+}
+
+.section-heading {
+    margin-bottom: 1.4rem;
+}
+
+.section-kicker {
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.25rem;
+}
+
+.section-heading h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.workflow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.3rem;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+
+.step-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.portal-showcase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.feature-checklist {
+    list-style: none;
+    margin: 0.9rem 0 1.35rem;
+}
+
+.feature-checklist li {
+    padding: 0.38rem 0;
+    font-size: 0.92rem;
+    border-bottom: 1px dashed #e2e8f0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.feature-checklist li:last-child {
+    border-bottom: none;
+}
+
+.check-dot {
+    color: var(--primary);
+    font-weight: 800;
+}
+
+.coverage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 0.75rem;
+}
+
+.landmark-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem;
+    box-shadow: var(--shadow);
+}
+
+.landmark-pill strong {
+    display: block;
+    font-size: 0.93rem;
+}
+
+.landmark-pill span {
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.footer-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.footer-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .hero-split {
+        grid-template-columns: 1fr;
+        padding: 2rem 1.5rem;
+    }
+    .metrics-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .workflow-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .metrics-strip,
+    .workflow-grid,
+    .portal-tabs {
+        grid-template-columns: 1fr;
+    }
+}

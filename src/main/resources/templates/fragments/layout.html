@@ -15,13 +15,14 @@
         <nav class="nav-links">
             <th:block sec:authorize="isAnonymous()">
                 <a th:href="@{/}">Home</a>
-                <a th:href="@{/login}">Sign in</a>
-                <a th:href="@{/register}">Sign up to ride</a>
-                <a th:href="@{/register/driver}">Become a driver</a>
+                <a class="nav-portal-link" th:href="@{/login(portal='passenger')}">Passenger Login</a>
+                <a class="nav-portal-link" th:href="@{/login(portal='driver')}">Driver Login</a>
+                <a class="nav-portal-link nav-portal-admin" th:href="@{/login(portal='admin')}">Admin Login</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('PASSENGER')">
-                <a th:href="@{/passenger/home}">Home</a>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/passenger/home}">Dashboard</a>
                 <a th:href="@{/passenger/book}">Book a ride</a>
                 <a th:href="@{/passenger/trips}">Your trips</a>
                 <a th:href="@{/passenger/favorites}">Favorite places</a>
@@ -30,13 +31,15 @@
             </th:block>
 
             <th:block sec:authorize="hasRole('DRIVER')">
-                <a th:href="@{/driver/home}">Home</a>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/driver/home}">Driver home</a>
                 <a th:href="@{/driver/requests}">Ride requests</a>
                 <a th:href="@{/driver/earnings}">Earnings</a>
                 <a th:href="@{/driver/profile}">Profile</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/}">Home</a>
                 <a th:href="@{/admin/dashboard}">Dashboard</a>
                 <a th:href="@{/admin/users}">Users</a>
                 <a th:href="@{/admin/drivers}">Drivers</a>
@@ -60,7 +63,17 @@
 </div>
 
 <footer th:fragment="footer">
-    RideEase Khulna &mdash; Safe, simple everyday rides around your city.
+    <div class="footer-inner">
+        <div>
+            <strong>RideEase</strong> &mdash; Urban Mobility &amp; Ride-Booking Platform, Khulna
+        </div>
+        <div class="footer-links" sec:authorize="isAnonymous()">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/login(portal='passenger')}">Passenger Login</a>
+            <a th:href="@{/login(portal='driver')}">Driver Login</a>
+            <a th:href="@{/login(portal='admin')}">Admin Login</a>
+        </div>
+    </div>
 </footer>
 </body>
 </html>

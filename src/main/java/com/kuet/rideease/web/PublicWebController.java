@@ -4,6 +4,8 @@ import com.kuet.rideease.dto.DriverRegistrationRequest;
 import com.kuet.rideease.dto.PassengerRegistrationRequest;
 import com.kuet.rideease.entity.VehicleType;
 import com.kuet.rideease.service.DriverService;
+import com.kuet.rideease.service.PlaceService;
+import com.kuet.rideease.service.PricingService;
 import com.kuet.rideease.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,9 +28,13 @@ public class PublicWebController implements ErrorController {
 
     private final UserService userService;
     private final DriverService driverService;
+    private final PlaceService placeService;
+    private final PricingService pricingService;
 
     @GetMapping("/")
-    public String home() {
+    public String home(Model model) {
+        model.addAttribute("places", placeService.getActivePlaces());
+        model.addAttribute("pricing", pricingService.getPricingSettings());
         return "home";
     }
 
@@ -56,8 +62,8 @@ public class PublicWebController implements ErrorController {
         }
         try {
             userService.registerPassenger(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your account is ready! Please sign in.");
-            return "redirect:/login";
+            redirectAttributes.addFlashAttribute("successMessage", "Your passenger account is ready! Please sign in below.");
+            return "redirect:/login?portal=passenger";
         } catch (RuntimeException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             return "auth/register";
@@ -89,8 +95,8 @@ public class PublicWebController implements ErrorController {
         try {
             driverService.registerDriver(form);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Application submitted! Sign in anytime to check your review status.");
-            return "redirect:/login";
+                    "Application submitted! Sign in below anytime to check your review status.");
+            return "redirect:/login?portal=driver";
         } catch (RuntimeException ex) {
             model.addAttribute("vehicleTypes", VehicleType.values());
             model.addAttribute("errorMessage", ex.getMessage());
