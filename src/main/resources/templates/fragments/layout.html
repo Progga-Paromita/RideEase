@@ -52,7 +52,8 @@
 
         <div class="topbar-actions">
             <th:block sec:authorize="isAuthenticated()">
-                <span class="avatar-circle" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+                <span class="admin-badge" sec:authorize="hasRole('ADMIN')">Admin</span>
+                <span class="avatar-circle" sec:authorize="!hasRole('ADMIN')" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
                 <form th:action="@{/logout}" method="post" class="nav-form">
                     <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
                 </form>
@@ -69,7 +70,8 @@
             <span>RideEase</span>
         </a>
         <div class="topbar-actions">
-            <span class="avatar-circle" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+            <span class="admin-badge" sec:authorize="hasRole('ADMIN')">Admin</span>
+            <span class="avatar-circle" sec:authorize="!hasRole('ADMIN')" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
             <form th:action="@{/logout}" method="post" class="nav-form">
                 <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
             </form>
@@ -145,12 +147,6 @@
 <footer class="site-footer" th:fragment="footer">
     <div class="footer-inner">
         <span>RideEase Khulna</span>
-        <div class="footer-links" sec:authorize="isAnonymous()">
-            <a th:href="@{/}">Home</a>
-            <a th:href="@{/login(type='passenger')}">Passenger login</a>
-            <a th:href="@{/login(type='driver')}">Driver login</a>
-            <a th:href="@{/login(type='admin')}">Admin login</a>
-        </div>
     </div>
 </footer>
 
