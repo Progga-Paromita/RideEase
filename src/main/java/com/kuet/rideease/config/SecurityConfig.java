@@ -121,7 +121,7 @@ public class SecurityConfig {
                     }
                 }
                 if (user.hasRole(RoleName.ROLE_ADMIN)) {
-                    response.sendRedirect("/admin/dashboard");
+                    response.sendRedirect("/admin/drivers");
                     return;
                 }
                 if (user.hasRole(RoleName.ROLE_DRIVER)) {

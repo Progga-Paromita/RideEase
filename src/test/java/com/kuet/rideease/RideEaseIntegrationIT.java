@@ -476,7 +476,7 @@ class RideEaseIntegrationIT {
                         .param("password", "Admin@123")
                         .param("loginType", "admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin/dashboard"));
+                .andExpect(redirectedUrl("/admin/drivers"));
     }
 
     private Long registerSampleDriver(String email, String license, String nid, String plate) throws Exception {

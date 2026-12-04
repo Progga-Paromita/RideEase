@@ -23,23 +23,15 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminWebController {
 
-    private final StatisticsService statisticsService;
     private final UserService userService;
     private final DriverService driverService;
     private final PricingService pricingService;
     private final PlaceService placeService;
     private final ComplaintService complaintService;
 
-    @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        model.addAttribute("stats", statisticsService.getDashboardStatistics());
-        model.addAttribute("pendingDrivers", driverService.getPendingDrivers().stream().limit(5).toList());
-        List<ComplaintDto> openComplaints = complaintService.getComplaintsForCurrentUser().stream()
-                .filter(c -> c.getStatus() == ComplaintStatus.OPEN)
-                .limit(5)
-                .toList();
-        model.addAttribute("openComplaints", openComplaints);
-        return "admin/dashboard";
+    @GetMapping({"", "/", "/dashboard"})
+    public String dashboardRedirect() {
+        return "redirect:/admin/drivers";
     }
 
     @PostMapping("/users/{id}/status")

@@ -11,26 +11,25 @@
     <main class="app-main">
         <div class="page-head">
             <div>
-                <span class="eyebrow" th:text="${#lists.size(places) + ' places'}">Places</span>
+                <span class="eyebrow">Network</span>
                 <h1 class="page-title">Places</h1>
             </div>
-            <input type="search" id="placeSearch" class="input table-search" placeholder="Search places" oninput="filterPlacesTable()">
         </div>
 
         <div class="places-layout">
-            <div class="detail-panel panel-sticky" th:if="${editPlaceId == null}">
+            <section class="detail-panel" th:if="${editPlaceId == null}">
                 <span class="eyebrow">New place</span>
                 <form th:action="@{/admin/places}" th:object="${placeForm}" method="post">
-                    <div class="field">
-                        <label for="name">Name</label>
-                        <input id="name" type="text" th:field="*{name}" class="input" required placeholder="KUET Main Gate">
-                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
-                    </div>
-                    <div class="field">
-                        <label for="area">Area</label>
-                        <input id="area" type="text" th:field="*{area}" class="input" placeholder="Fulbarigate">
-                    </div>
-                    <div class="form-grid-2">
+                    <div class="places-form-grid">
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input id="name" type="text" th:field="*{name}" class="input" required placeholder="KUET Main Gate">
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="area">Area</label>
+                            <input id="area" type="text" th:field="*{area}" class="input" placeholder="Fulbarigate">
+                        </div>
                         <div class="field">
                             <label for="latitude">Latitude</label>
                             <input id="latitude" type="number" step="0.0001" th:field="*{latitude}" class="input" required placeholder="22.9005">
@@ -40,22 +39,24 @@
                             <input id="longitude" type="number" step="0.0001" th:field="*{longitude}" class="input" required placeholder="89.5024">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Add place</button>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Add place</button>
+                    </div>
                 </form>
-            </div>
+            </section>
 
-            <div class="detail-panel panel-sticky" th:if="${editPlaceId != null}">
+            <section class="detail-panel" th:if="${editPlaceId != null}">
                 <span class="eyebrow">Edit place</span>
                 <form th:action="@{/admin/places/{id}/edit(id=${editPlaceId})}" th:object="${editForm}" method="post">
-                    <div class="field">
-                        <label for="editName">Name</label>
-                        <input id="editName" type="text" th:field="*{name}" class="input" required>
-                    </div>
-                    <div class="field">
-                        <label for="editArea">Area</label>
-                        <input id="editArea" type="text" th:field="*{area}" class="input">
-                    </div>
-                    <div class="form-grid-2">
+                    <div class="places-form-grid">
+                        <div class="field">
+                            <label for="editName">Name</label>
+                            <input id="editName" type="text" th:field="*{name}" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label for="editArea">Area</label>
+                            <input id="editArea" type="text" th:field="*{area}" class="input">
+                        </div>
                         <div class="field">
                             <label for="editLat">Latitude</label>
                             <input id="editLat" type="number" step="0.0001" th:field="*{latitude}" class="input" required>
@@ -76,39 +77,46 @@
                         <a class="btn btn-outline btn-sm" th:href="@{/admin/places}">Cancel</a>
                     </div>
                 </form>
-            </div>
+            </section>
 
-            <div class="table-container">
-                <table class="data-table stack-mobile" id="placesTable">
-                    <thead>
-                    <tr>
-                        <th>Place</th>
-                        <th>Coordinates</th>
-                        <th></th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="p : ${places}">
-                        <td data-label="Place">
-                            <div class="flat-row-main">
-                                <span class="flat-row-title" th:text="${p.name}"></span>
-                                <span class="flat-row-meta" th:text="${p.area}"></span>
-                            </div>
-                        </td>
-                        <td data-label="Coordinates" class="muted cell-numeric"
-                            th:text="${#numbers.formatDecimal(p.latitude, 1, 4) + ', ' + #numbers.formatDecimal(p.longitude, 1, 4)}"></td>
-                        <td data-label="Actions" class="cell-actions">
-                            <div class="row-actions row-actions-end">
-                                <a class="btn btn-outline btn-sm" th:href="@{/admin/places(editId=${p.id})}">Edit</a>
-                                <form th:action="@{/admin/places/{id}/delete(id=${p.id})}" method="post" class="nav-form">
-                                    <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+            <section>
+                <div class="table-toolbar">
+                    <span class="eyebrow" th:text="${#lists.size(places) + ' places'}">Places</span>
+                    <input type="search" id="placeSearch" class="input table-search" placeholder="Search places" oninput="filterPlacesTable()">
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table stack-mobile" id="placesTable">
+                        <thead>
+                        <tr>
+                            <th>Place</th>
+                            <th>Coordinates</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${places}">
+                            <td data-label="Place">
+                                <div class="flat-row-main">
+                                    <span class="flat-row-title" th:text="${p.name}"></span>
+                                    <span class="flat-row-meta" th:text="${p.area}"></span>
+                                </div>
+                            </td>
+                            <td data-label="Coordinates" class="muted cell-numeric"
+                                th:text="${#numbers.formatDecimal(p.latitude, 1, 4) + ', ' + #numbers.formatDecimal(p.longitude, 1, 4)}"></td>
+                            <td data-label="Actions" class="cell-actions">
+                                <div class="row-actions row-actions-end">
+                                    <a class="btn btn-outline btn-sm" th:href="@{/admin/places(editId=${p.id})}">Edit</a>
+                                    <form th:action="@{/admin/places/{id}/delete(id=${p.id})}" method="post" class="nav-form">
+                                        <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
     </main>
 </div>

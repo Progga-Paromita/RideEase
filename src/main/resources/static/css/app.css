@@ -500,6 +500,11 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow: hidden;
+    align-self: start;
 }
 
 .sidebar-label {
@@ -1495,10 +1500,15 @@ a:hover {
 }
 
 .places-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+}
+
+.places-form-grid {
     display: grid;
-    grid-template-columns: 330px minmax(0, 1fr);
-    gap: var(--s-6);
-    align-items: start;
+    grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
+    gap: var(--s-3);
 }
 
 .pending-item {
@@ -1634,14 +1644,20 @@ a:hover {
     .prices-groups {
         grid-template-columns: 1fr;
     }
+    .places-form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
     .app-shell {
         grid-template-columns: 1fr;
     }
     .app-sidebar {
+        position: static;
+        height: auto;
         border-right: none;
         border-bottom: 1px solid var(--line);
         flex-direction: row;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        overflow: hidden;
         padding: var(--s-3) var(--s-4);
     }
     .sidebar-label {
@@ -1663,6 +1679,9 @@ a:hover {
 }
 
 @media (max-width: 680px) {
+    .places-form-grid {
+        grid-template-columns: 1fr;
+    }
     .menu-toggle {
         display: inline-flex;
     }
