@@ -1,26 +1,36 @@
 databases:
-  - name: rideease-postgres
-    databaseName: rideease
-    user: rideease_user
+  - name: rideease-db
     plan: free
+    databaseName: rideease
+    user: rideease
 
 services:
   - type: web
-    name: rideease-web
+    name: rideease
     runtime: docker
     plan: free
-    autoDeploy: false
+    branch: updated_ui
     healthCheckPath: /actuator/health
     envVars:
-      - key: PORT
-        value: "8080"
-      - key: DB_URL
-        sync: false
+      - key: DB_HOST
+        fromDatabase:
+          name: rideease-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: rideease-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: rideease-db
+          property: database
       - key: DB_USER
         fromDatabase:
-          name: rideease-postgres
+          name: rideease-db
           property: user
       - key: DB_PASSWORD
         fromDatabase:
-          name: rideease-postgres
+          name: rideease-db
           property: password
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx350m"

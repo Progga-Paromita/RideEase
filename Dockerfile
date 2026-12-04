@@ -25,4 +25,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT}/actuator/health || exit 1
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "export DB_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}; exec java -jar /app/app.jar"]
