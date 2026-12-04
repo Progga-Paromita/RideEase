@@ -16,21 +16,6 @@
             </div>
         </div>
 
-        <div class="availability-bar">
-            <div class="flat-row-main">
-                <span class="section-title">Availability</span>
-                <span class="muted" th:text="${driver.online ? 'Receiving requests' : 'Not receiving requests'}">Status</span>
-            </div>
-            <form th:action="@{/driver/availability}" method="post">
-                <input type="hidden" name="online" th:value="${!driver.online}">
-                <button type="submit" class="switch-btn" th:classappend="${driver.online} ? ' is-online'"
-                        th:attr="aria-pressed=${driver.online}">
-                    <span class="switch-track"><span class="switch-thumb"></span></span>
-                    <span th:text="${driver.online ? 'Online' : 'Offline'}">Online</span>
-                </button>
-            </form>
-        </div>
-
         <div class="stats-band">
             <div class="stat-item">
                 <span class="stat-k">Amount kept</span>

@@ -73,7 +73,7 @@ public class DriverService {
                 .licenseNumber(request.getLicenseNumber().trim())
                 .nationalId(request.getNationalId().trim())
                 .approvalStatus(ApprovalStatus.PENDING)
-                .online(false)
+                .online(true)
                 .createdAt(LocalDateTime.now())
                 .build();
 

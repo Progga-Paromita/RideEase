@@ -49,16 +49,6 @@ public class DriverWebController {
         return "driver/home";
     }
 
-    @PostMapping("/availability")
-    public String toggleAvailability(@RequestParam boolean online, RedirectAttributes redirectAttributes) {
-        User current = authHelperService.getCurrentUser();
-        DriverDto driver = driverService.getDriverByUserId(current.getId());
-        driverService.updateAvailability(driver.getId(), online);
-        redirectAttributes.addFlashAttribute("successMessage",
-                online ? "Status set to online." : "Status set to offline.");
-        return "redirect:/driver/home";
-    }
-
     @GetMapping("/requests")
     public String requests(Model model) {
         User current = authHelperService.getCurrentUser();

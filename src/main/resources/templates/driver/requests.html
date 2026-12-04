@@ -17,10 +17,6 @@
             <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh</a>
         </div>
 
-        <div class="inline-notice" th:if="${!driver.online}">
-            You are offline. <a th:href="@{/driver/home}">Go online</a>
-        </div>
-
         <div class="active-ride-strip" th:if="${activeRide != null}">
             <div class="flat-row-main">
                 <span class="eyebrow">Active trip</span>
@@ -53,5 +49,12 @@
         </ul>
     </main>
 </div>
+<script>
+    setInterval(function () {
+        if (!document.hidden) {
+            window.location.reload();
+        }
+    }, 5000);
+</script>
 </body>
 </html>
