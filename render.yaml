@@ -9,7 +9,7 @@ services:
     name: rideease
     runtime: docker
     plan: free
-    branch: updated_ui
+    branch: render-deploy
     healthCheckPath: /actuator/health
     envVars:
       - key: DB_HOST
