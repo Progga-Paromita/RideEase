@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Apply to Drive')}"></head>
+<head th:replace="~{fragments/layout :: head('Driver Registration')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container-narrow" style="max-width:680px;">
-    <div class="card">
-        <h1 style="margin-bottom:0.4rem;">Apply to drive with RideEase</h1>
-        <p class="subtitle" style="margin-bottom:1.25rem;">Fill out your personal and vehicle details. Our team will review your application promptly.</p>
+<main class="container-narrow" style="max-width:660px;">
+    <div class="auth-card">
+        <span class="auth-portal-pill">Driver Onboarding</span>
+        <h1 style="font-size:1.55rem;font-weight:800;letter-spacing:-0.025em;margin-bottom:0.3rem;">Apply to drive with RideEase</h1>
+        <p class="subtitle" style="margin-bottom:1.35rem;">Provide your personal, license, and vehicle details for administrator verification.</p>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
@@ -33,7 +34,7 @@
                 </div>
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input id="password" type="password" th:field="*{password}" class="form-control" required>
+                    <input id="password" type="password" th:field="*{password}" class="form-control" required placeholder="At least 6 characters">
                     <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                 </div>
             </div>
@@ -78,12 +79,14 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Submit driver application</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.4rem;">Submit driver application</button>
         </form>
 
-        <p class="subtitle" style="margin-top:1.2rem;text-align:center;">
-            Already have an account? <a th:href="@{/login(portal='driver')}" style="font-weight:700;">Sign in.</a>
-        </p>
+        <div class="login-footer-prompt">
+            <p class="subtitle">
+                Already have an account? <a th:href="@{/login(portal='driver')}" style="font-weight:700;">Sign in.</a>
+            </p>
+        </div>
     </div>
 </main>
 

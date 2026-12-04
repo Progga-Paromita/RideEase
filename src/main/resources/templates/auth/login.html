@@ -5,22 +5,11 @@
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
 <main class="container-narrow">
-    <div class="card">
-        <div class="portal-tabs" role="tablist" aria-label="Choose account portal">
-            <button type="button" class="portal-tab" id="tab-passenger" onclick="selectPortal('passenger')">
-                Passenger Login
-            </button>
-            <button type="button" class="portal-tab" id="tab-driver" onclick="selectPortal('driver')">
-                Driver Login
-            </button>
-            <button type="button" class="portal-tab" id="tab-admin" onclick="selectPortal('admin')">
-                Admin Login
-            </button>
-        </div>
-
-        <h1 id="portalTitle" style="margin-bottom:0.35rem;">Passenger Login</h1>
-        <p id="portalSubtitle" class="subtitle" style="margin-bottom:1.25rem;">
-            Sign in to book rides, preview fares, and track your trips across Khulna.
+    <div class="auth-card">
+        <span id="portalBadge" class="auth-portal-pill">Passenger Workspace</span>
+        <h1 style="font-size:1.6rem;font-weight:800;letter-spacing:-0.025em;margin-bottom:0.3rem;">Welcome back</h1>
+        <p id="portalSubtitle" class="subtitle" style="margin-bottom:1.4rem;">
+            Enter your email and password to book rides and track your trips across Khulna.
         </p>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>
@@ -43,7 +32,7 @@
                 <label for="password">Password</label>
                 <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
             </div>
-            <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem;">
                 Sign in
             </button>
         </form>
@@ -56,60 +45,39 @@
                 Don't have an account? <a th:href="@{/register/driver}" style="font-weight:700;">Sign up.</a>
             </p>
             <p id="adminPrompt" class="subtitle" style="display:none;">
-                Authorized platform administrator access only.
+                Authorized administrator credentials required.
             </p>
         </div>
     </div>
 </main>
 
 <script th:inline="javascript">
-    const initialPortal = /*[[${param.portal != null ? param.portal[0] : 'passenger'}]]*/ 'passenger';
-
-    function selectPortal(portal) {
-        const valid = (portal === 'driver' || portal === 'admin') ? portal : 'passenger';
-        ['passenger', 'driver', 'admin'].forEach(function (p) {
-            const el = document.getElementById('tab-' + p);
-            if (p === valid) {
-                el.classList.add('active');
-            } else {
-                el.classList.remove('active');
-            }
-        });
-
-        const title = document.getElementById('portalTitle');
+    (function () {
+        const portal = /*[[${param.portal != null ? param.portal[0] : 'passenger'}]]*/ 'passenger';
+        const badge = document.getElementById('portalBadge');
         const subtitle = document.getElementById('portalSubtitle');
         const passPrompt = document.getElementById('signupPassengerPrompt');
         const drvPrompt = document.getElementById('signupDriverPrompt');
         const admPrompt = document.getElementById('adminPrompt');
-        const submitBtn = document.getElementById('loginSubmitBtn');
 
         passPrompt.style.display = 'none';
         drvPrompt.style.display = 'none';
         admPrompt.style.display = 'none';
 
-        if (valid === 'driver') {
-            title.textContent = 'Driver Login';
-            subtitle.textContent = 'Sign in to go online, accept incoming ride requests, and view your earnings.';
-            submitBtn.textContent = 'Sign in as Driver';
+        if (portal === 'driver') {
+            badge.textContent = 'Driver Workspace';
+            subtitle.textContent = 'Sign in to manage availability, accept incoming ride requests, and view earnings.';
             drvPrompt.style.display = 'block';
-        } else if (valid === 'admin') {
-            title.textContent = 'Admin Login';
-            subtitle.textContent = 'Sign in to oversee users, driver applications, fare prices, places, and support.';
-            submitBtn.textContent = 'Sign in as Admin';
+        } else if (portal === 'admin') {
+            badge.textContent = 'Platform Administration';
+            subtitle.textContent = 'Sign in to manage accounts, driver reviews, fare settings, places, and support.';
             admPrompt.style.display = 'block';
         } else {
-            title.textContent = 'Passenger Login';
-            subtitle.textContent = 'Sign in to book rides, preview fares, and track your trips across Khulna.';
-            submitBtn.textContent = 'Sign in as Passenger';
+            badge.textContent = 'Passenger Workspace';
+            subtitle.textContent = 'Enter your email and password to book rides and track your trips across Khulna.';
             passPrompt.style.display = 'block';
         }
-
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '/login?portal=' + valid);
-        }
-    }
-
-    selectPortal(initialPortal);
+    })();
 </script>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

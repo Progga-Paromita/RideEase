@@ -10,29 +10,33 @@
 <body>
 <header class="navbar" th:fragment="navbar">
     <div class="navbar-inner">
-        <a class="brand" th:href="@{/}">RideEase</a>
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">R</span>
+            <span>RideEase</span>
+        </a>
 
-        <nav class="nav-links">
+        <nav class="nav-links" id="mainNav">
             <th:block sec:authorize="isAnonymous()">
-                <a th:href="@{/}">Home</a>
-                <a class="nav-portal-link" th:href="@{/login(portal='passenger')}">Passenger Login</a>
-                <a class="nav-portal-link" th:href="@{/login(portal='driver')}">Driver Login</a>
-                <a class="nav-portal-link nav-portal-admin" th:href="@{/login(portal='admin')}">Admin Login</a>
+                <a id="nav-home" th:href="@{/}">Home</a>
+                <span class="nav-divider" aria-hidden="true"></span>
+                <a id="nav-portal-passenger" class="nav-portal-link" th:href="@{/login(portal='passenger')}">Passenger Login</a>
+                <a id="nav-portal-driver" class="nav-portal-link" th:href="@{/login(portal='driver')}">Driver Login</a>
+                <a id="nav-portal-admin" class="nav-portal-link" th:href="@{/login(portal='admin')}">Admin Login</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('PASSENGER')">
                 <a th:href="@{/}">Home</a>
-                <a th:href="@{/passenger/home}">Dashboard</a>
+                <a th:href="@{/passenger/home}">Overview</a>
                 <a th:href="@{/passenger/book}">Book a ride</a>
                 <a th:href="@{/passenger/trips}">Your trips</a>
-                <a th:href="@{/passenger/favorites}">Favorite places</a>
-                <a th:href="@{/passenger/complaints}">Help &amp; support</a>
+                <a th:href="@{/passenger/favorites}">Favorites</a>
+                <a th:href="@{/passenger/complaints}">Support</a>
                 <a th:href="@{/passenger/profile}">Profile</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('DRIVER')">
                 <a th:href="@{/}">Home</a>
-                <a th:href="@{/driver/home}">Driver home</a>
+                <a th:href="@{/driver/home}">Overview</a>
                 <a th:href="@{/driver/requests}">Ride requests</a>
                 <a th:href="@{/driver/earnings}">Earnings</a>
                 <a th:href="@{/driver/profile}">Profile</a>
@@ -45,7 +49,7 @@
                 <a th:href="@{/admin/drivers}">Drivers</a>
                 <a th:href="@{/admin/prices}">Prices</a>
                 <a th:href="@{/admin/places}">Places</a>
-                <a th:href="@{/admin/complaints}">Support messages</a>
+                <a th:href="@{/admin/complaints}">Support</a>
             </th:block>
 
             <th:block sec:authorize="isAuthenticated()">
@@ -55,6 +59,27 @@
             </th:block>
         </nav>
     </div>
+    <script>
+        (function () {
+            const path = window.location.pathname;
+            const params = new URLSearchParams(window.location.search);
+            const portal = params.get('portal');
+            if (path === '/') {
+                const h = document.getElementById('nav-home');
+                if (h) h.style.color = '#0f766e';
+            } else if (path === '/login') {
+                const activePortal = (portal === 'driver' || portal === 'admin') ? portal : 'passenger';
+                const el = document.getElementById('nav-portal-' + activePortal);
+                if (el) el.classList.add('active');
+            } else if (path === '/register') {
+                const el = document.getElementById('nav-portal-passenger');
+                if (el) el.classList.add('active');
+            } else if (path === '/register/driver') {
+                const el = document.getElementById('nav-portal-driver');
+                if (el) el.classList.add('active');
+            }
+        })();
+    </script>
 </header>
 
 <div th:fragment="alerts">
@@ -65,13 +90,10 @@
 <footer th:fragment="footer">
     <div class="footer-inner">
         <div>
-            <strong>RideEase</strong> &mdash; Urban Mobility &amp; Ride-Booking Platform, Khulna
+            <strong style="color:#0f172a;">RideEase</strong> &mdash; Urban Mobility &amp; Ride-Booking Platform, Khulna
         </div>
-        <div class="footer-links" sec:authorize="isAnonymous()">
-            <a th:href="@{/}">Home</a>
-            <a th:href="@{/login(portal='passenger')}">Passenger Login</a>
-            <a th:href="@{/login(portal='driver')}">Driver Login</a>
-            <a th:href="@{/login(portal='admin')}">Admin Login</a>
+        <div>
+            KUET &amp; Greater Khulna Service Network &middot; Upfront Fares &amp; Verified Drivers
         </div>
     </div>
 </footer>
