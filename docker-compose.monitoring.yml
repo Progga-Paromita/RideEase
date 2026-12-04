@@ -1,7 +1,6 @@
 services:
   prometheus:
     image: prom/prometheus:v2.54.1
-    container_name: rideease-prometheus
     restart: unless-stopped
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
@@ -12,7 +11,6 @@ services:
 
   grafana:
     image: grafana/grafana:11.2.2
-    container_name: rideease-grafana
     restart: unless-stopped
     depends_on:
       - prometheus
