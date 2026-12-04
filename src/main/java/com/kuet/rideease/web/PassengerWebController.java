@@ -24,7 +24,6 @@ public class PassengerWebController {
     private final PlaceService placeService;
     private final PricingService pricingService;
     private final RideService rideService;
-    private final ComplaintService complaintService;
 
     @GetMapping("/home")
     public String home(Model model) {
@@ -214,33 +213,6 @@ public class PassengerWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/passenger/profile";
-    }
-
-    @GetMapping("/complaints")
-    public String complaints(Model model) {
-        model.addAttribute("complaints", complaintService.getComplaintsForCurrentUser());
-        model.addAttribute("trips", rideService.getRidesForCurrentUser());
-        model.addAttribute("complaintForm", new ComplaintDto.CreateRequest());
-        return "passenger/complaints";
-    }
-
-    @PostMapping("/complaints")
-    public String submitComplaint(@Valid @ModelAttribute("complaintForm") ComplaintDto.CreateRequest form,
-                                  BindingResult bindingResult,
-                                  RedirectAttributes redirectAttributes,
-                                  Model model) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("complaints", complaintService.getComplaintsForCurrentUser());
-            model.addAttribute("trips", rideService.getRidesForCurrentUser());
-            return "passenger/complaints";
-        }
-        try {
-            complaintService.createComplaint(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Message sent.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/complaints";
     }
 
     private void populateBookingModel(User user, Model model) {

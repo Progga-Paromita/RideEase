@@ -1,12 +1,10 @@
 package com.kuet.rideease.web;
 
-import com.kuet.rideease.dto.ComplaintDto;
 import com.kuet.rideease.dto.DriverDto;
 import com.kuet.rideease.dto.PlaceDto;
 import com.kuet.rideease.dto.PricingSettingsDto;
 import com.kuet.rideease.dto.UserDto;
 import com.kuet.rideease.entity.ApprovalStatus;
-import com.kuet.rideease.entity.ComplaintStatus;
 import com.kuet.rideease.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +25,6 @@ public class AdminWebController {
     private final DriverService driverService;
     private final PricingService pricingService;
     private final PlaceService placeService;
-    private final ComplaintService complaintService;
 
     @GetMapping({"", "/", "/dashboard"})
     public String dashboardRedirect() {
@@ -173,35 +170,6 @@ public class AdminWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/admin/places";
-    }
-
-    @GetMapping("/complaints")
-    public String complaints(@RequestParam(required = false) Long openId,
-                             @RequestParam(required = false) String accountQuery,
-                             Model model) {
-        List<ComplaintDto> all = complaintService.getComplaintsForCurrentUser();
-        model.addAttribute("complaints", all);
-        if (openId != null) {
-            ComplaintDto selected = complaintService.getComplaintById(openId);
-            model.addAttribute("selectedComplaint", selected);
-            model.addAttribute("complaintAccount", userService.getUserById(selected.getUserId()));
-        }
-        applyAccountSearch(accountQuery, model);
-        return "admin/complaints";
-    }
-
-    @PostMapping("/complaints/{id}/reply")
-    public String replyComplaint(@PathVariable Long id,
-                                 @RequestParam String adminReply,
-                                 @RequestParam(defaultValue = "true") boolean markResolved,
-                                 RedirectAttributes redirectAttributes) {
-        complaintService.updateComplaint(id, ComplaintDto.UpdateRequest.builder()
-                .adminReply(adminReply)
-                .status(markResolved ? ComplaintStatus.RESOLVED : ComplaintStatus.OPEN)
-                .build());
-        redirectAttributes.addFlashAttribute("successMessage",
-                markResolved ? "Reply sent and resolved." : "Reply saved.");
-        return "redirect:/admin/complaints?openId=" + id;
     }
 
     private void applyAccountSearch(String accountQuery, Model model) {

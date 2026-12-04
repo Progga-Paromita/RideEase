@@ -298,7 +298,7 @@ class RideEaseIntegrationIT {
     }
 
     @Test
-    void fullRideFlowWithPaymentRatingComplaintAndAdminStatistics() throws Exception {
+    void fullRideFlowWithPaymentRatingAndAdminStatistics() throws Exception {
         Long driverProfileId = registerSampleDriver("full.driver@rideease.com", "DL-FULL-1", "NID-FULL-1", "PLT-FULL-1");
 
         mockMvc.perform(patch("/api/drivers/" + driverProfileId + "/approval")
@@ -338,24 +338,6 @@ class RideEaseIntegrationIT {
                         .content("{\"stars\":5,\"comment\":\"Very polite driver\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.stars").value(5));
-
-        // Passenger sends complaint & Admin resolves it
-        MvcResult compRes = mockMvc.perform(post("/api/complaints")
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"subject\":\"Left umbrella\",\"message\":\"Left my black umbrella in the back seat\"}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-        Long complaintId = objectMapper.readTree(compRes.getResponse().getContentAsString()).get("id").asLong();
-
-        mockMvc.perform(patch("/api/complaints/" + complaintId)
-                        .with(user(adminUser.getEmail()).roles("ADMIN"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"adminReply\":\"Driver found it!\",\"status\":\"RESOLVED\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("RESOLVED"));
 
         // Admin checks statistics
         mockMvc.perform(get("/api/statistics")
