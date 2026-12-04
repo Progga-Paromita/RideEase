@@ -2,84 +2,57 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Sign in')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container-narrow">
-    <div class="auth-card">
-        <span id="portalBadge" class="auth-portal-pill">Passenger Workspace</span>
-        <h1 style="font-size:1.6rem;font-weight:800;letter-spacing:-0.025em;margin-bottom:0.3rem;">Welcome back</h1>
-        <p id="portalSubtitle" class="subtitle" style="margin-bottom:1.4rem;">
-            Enter your email and password to book rides and track your trips across Khulna.
-        </p>
+<div class="auth-split">
+    <aside class="auth-brand-panel">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="auth-brand-copy">
+            <p class="auth-brand-headline">Everyday rides across Khulna.</p>
+        </div>
+        <span class="auth-brand-foot">Khulna City</span>
+    </aside>
 
-        <div th:replace="~{fragments/layout :: alerts}"></div>
-        <div th:if="${param.paused}" class="alert alert-danger">
-            Your account is paused. Please contact support.
-        </div>
-        <div th:if="${param.error}" class="alert alert-danger">
-            Incorrect email or password. Please try again.
-        </div>
-        <div th:if="${param.logout}" class="alert alert-info">
-            You have signed out safely.
-        </div>
-
-        <form th:action="@{/login}" method="post">
-            <div class="form-group">
-                <label for="email">Email address</label>
-                <input id="email" name="email" type="email" class="form-control" required autofocus placeholder="you@example.com">
+    <main class="auth-form-panel">
+        <div class="auth-form-inner">
+            <div class="auth-form-head">
+                <span class="eyebrow">Account</span>
+                <h1 class="page-title">Sign in</h1>
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
+
+            <div th:if="${param.paused}" class="inline-error">
+                Your account is paused. Please contact support.
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem;">
-                Sign in
-            </button>
-        </form>
+            <div th:if="${param.error}" class="inline-error">
+                Incorrect email or password.
+            </div>
+            <div th:if="${param.logout}" class="inline-notice">
+                Signed out.
+            </div>
 
-        <div class="login-footer-prompt">
-            <p id="signupPassengerPrompt" class="subtitle">
-                Don't have an account? <a th:href="@{/register}" style="font-weight:700;">Sign up.</a>
-            </p>
-            <p id="signupDriverPrompt" class="subtitle" style="display:none;">
-                Don't have an account? <a th:href="@{/register/driver}" style="font-weight:700;">Sign up.</a>
-            </p>
-            <p id="adminPrompt" class="subtitle" style="display:none;">
-                Authorized administrator credentials required.
-            </p>
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" class="input" required autofocus autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" class="input" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+            </form>
+
+            <div class="auth-foot-link">
+                <span>No account yet? </span>
+                <a th:href="@{/register}">Sign up to ride</a>
+                <span> &middot; </span>
+                <a th:href="@{/register/driver}">Apply to drive</a>
+            </div>
         </div>
-    </div>
-</main>
-
-<script th:inline="javascript">
-    (function () {
-        const portal = /*[[${param.portal != null ? param.portal[0] : 'passenger'}]]*/ 'passenger';
-        const badge = document.getElementById('portalBadge');
-        const subtitle = document.getElementById('portalSubtitle');
-        const passPrompt = document.getElementById('signupPassengerPrompt');
-        const drvPrompt = document.getElementById('signupDriverPrompt');
-        const admPrompt = document.getElementById('adminPrompt');
-
-        passPrompt.style.display = 'none';
-        drvPrompt.style.display = 'none';
-        admPrompt.style.display = 'none';
-
-        if (portal === 'driver') {
-            badge.textContent = 'Driver Workspace';
-            subtitle.textContent = 'Sign in to manage availability, accept incoming ride requests, and view earnings.';
-            drvPrompt.style.display = 'block';
-        } else if (portal === 'admin') {
-            badge.textContent = 'Platform Administration';
-            subtitle.textContent = 'Sign in to manage accounts, driver reviews, fare settings, places, and support.';
-            admPrompt.style.display = 'block';
-        } else {
-            badge.textContent = 'Passenger Workspace';
-            subtitle.textContent = 'Enter your email and password to book rides and track your trips across Khulna.';
-            passPrompt.style.display = 'block';
-        }
-    })();
-</script>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+    </main>
+</div>
 </body>
 </html>

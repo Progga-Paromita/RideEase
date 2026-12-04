@@ -1,64 +1,53 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Favorite places')}"></head>
+<head th:replace="~{fragments/layout :: head('Saved places')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
+<main class="page-wrap">
+    <div class="page-head">
         <div>
-            <h1>Favorite places</h1>
-            <p class="subtitle">Save your frequent destinations for faster ride booking.</p>
+            <span class="eyebrow">Shortcuts</span>
+            <h1 class="page-title">Saved places</h1>
         </div>
     </div>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="grid grid-2">
-        <div class="card">
-            <h2>Save a favorite place</h2>
-            <form th:action="@{/passenger/favorites}" th:object="${favoriteForm}" method="post">
-                <div class="form-group">
-                    <label for="label">Label</label>
-                    <input id="label" type="text" th:field="*{label}" class="form-control" required
-                           placeholder="e.g. Home, Campus, Office">
-                    <div class="field-error" th:if="${#fields.hasErrors('label')}" th:errors="*{label}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="placeId">Place</label>
-                    <select id="placeId" th:field="*{placeId}" class="form-control" required>
-                        <option value="">-- Choose a place --</option>
-                        <option th:each="p : ${places}" th:value="${p.id}"
-                                th:text="${p.name + (p.area != null ? ' (' + p.area + ')' : '')}"></option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary">Save favorite</button>
-            </form>
+    <form th:action="@{/passenger/favorites}" th:object="${favoriteForm}" method="post" class="inline-add-bar">
+        <div class="field">
+            <label for="label">Label</label>
+            <input id="label" type="text" th:field="*{label}" class="input" required placeholder="Home, Campus, Office">
+            <span class="field-error" th:if="${#fields.hasErrors('label')}" th:errors="*{label}"></span>
         </div>
-
-        <div class="card">
-            <h2>Saved places</h2>
-            <div th:if="${#lists.isEmpty(favorites)}" class="empty-state">
-                No favorite places saved yet.
-            </div>
-            <div th:if="${!#lists.isEmpty(favorites)}">
-                <div th:each="fav : ${favorites}"
-                     style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid #e2e8f0;gap:0.5rem;flex-wrap:wrap;">
-                    <div>
-                        <strong th:text="${fav.label}">Home</strong>
-                        <div class="subtitle" th:text="${fav.placeName}"></div>
-                    </div>
-                    <div class="inline-actions">
-                        <a class="btn btn-outline btn-sm"
-                           th:href="@{/passenger/book(dropoffPlaceId=${fav.placeId})}">Ride here</a>
-                        <form th:action="@{/passenger/favorites/{id}/delete(id=${fav.id})}" method="post" style="display:inline;">
-                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <div class="field">
+            <label for="placeId">Place</label>
+            <select id="placeId" th:field="*{placeId}" class="select" required>
+                <option value="">Select place</option>
+                <option th:each="p : ${places}" th:value="${p.id}"
+                        th:text="${p.name + (p.area != null ? ' — ' + p.area : '')}"></option>
+            </select>
         </div>
+        <button type="submit" class="btn btn-primary">Add place</button>
+    </form>
+
+    <div th:if="${#lists.isEmpty(favorites)}" class="empty-block">
+        <p class="empty-line">No saved places yet.</p>
     </div>
+
+    <ul class="flat-list" th:if="${!#lists.isEmpty(favorites)}">
+        <li class="flat-row" th:each="fav : ${favorites}">
+            <div class="flat-row-main">
+                <span class="flat-row-title" th:text="${fav.label}">Label</span>
+                <span class="flat-row-meta" th:text="${fav.placeName}">Place</span>
+            </div>
+            <div class="row-actions">
+                <a class="btn btn-outline btn-sm" th:href="@{/passenger/book(dropoffPlaceId=${fav.placeId})}">Book here</a>
+                <form th:action="@{/passenger/favorites/{id}/delete(id=${fav.id})}" method="post" class="nav-form">
+                    <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                </form>
+            </div>
+        </li>
+    </ul>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

@@ -1,68 +1,61 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Help & Support')}"></head>
+<head th:replace="~{fragments/layout :: head('Support')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
+<main class="page-wrap">
+    <div class="page-head">
         <div>
-            <h1>Help &amp; support</h1>
-            <p class="subtitle">Send a message to our support team and check replies below.</p>
+            <span class="eyebrow">Help</span>
+            <h1 class="page-title">Support</h1>
         </div>
     </div>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="grid grid-2">
-        <div class="card">
-            <h2>Send a support message</h2>
-            <form th:action="@{/passenger/complaints}" th:object="${complaintForm}" method="post">
-                <div class="form-group">
-                    <label for="rideId">Related trip (optional)</label>
-                    <select id="rideId" th:field="*{rideId}" class="form-control">
-                        <option value="">-- General question or feedback --</option>
-                        <option th:each="t : ${trips}" th:value="${t.id}"
-                                th:text="${t.pickupPlaceName + ' to ' + t.dropoffPlaceName + ' (Tk ' + t.fare + ')'}"></option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="subject">Subject</label>
-                    <input id="subject" type="text" th:field="*{subject}" class="form-control" required
-                           placeholder="Short summary of your issue">
-                    <div class="field-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="message">How can we help?</label>
-                    <textarea id="message" rows="4" th:field="*{message}" class="form-control" required
-                              placeholder="Share details so we can help right away"></textarea>
-                    <div class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></div>
-                </div>
-                <button type="submit" class="btn btn-primary">Send message</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Your messages</h2>
-            <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
-                No support messages yet.
+    <div class="two-pane">
+        <form th:action="@{/passenger/complaints}" th:object="${complaintForm}" method="post" class="detail-panel">
+            <span class="eyebrow">New message</span>
+            <div class="field">
+                <label for="rideId">Trip (optional)</label>
+                <select id="rideId" th:field="*{rideId}" class="select">
+                    <option value="">General</option>
+                    <option th:each="t : ${trips}" th:value="${t.id}"
+                            th:text="${t.pickupPlaceName + ' to ' + t.dropoffPlaceName + ' (Tk ' + t.fare + ')'}"></option>
+                </select>
             </div>
-            <div th:if="${!#lists.isEmpty(complaints)}">
-                <div th:each="c : ${complaints}" style="padding:0.9rem 0;border-bottom:1px solid #e2e8f0;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                        <strong th:text="${c.subject}">Subject</strong>
-                        <span class="badge"
-                              th:classappend="${c.status.name() == 'RESOLVED' ? 'badge-success' : 'badge-warning'}"
-                              th:text="${c.statusText}">Open</span>
-                    </div>
-                    <p style="margin-top:0.35rem;" th:text="${c.message}"></p>
-                    <div th:if="${c.adminReply != null}"
-                         style="margin-top:0.6rem;padding:0.65rem 0.85rem;background:#f0fdfa;border-radius:8px;border-left:3px solid #0f766e;">
-                        <strong>Support reply:</strong>
-                        <p th:text="${c.adminReply}"></p>
-                    </div>
-                </div>
+            <div class="field">
+                <label for="subject">Subject</label>
+                <input id="subject" type="text" th:field="*{subject}" class="input" required>
+                <span class="field-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></span>
             </div>
+            <div class="field">
+                <label for="message">Message</label>
+                <textarea id="message" th:field="*{message}" class="textarea" required></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Send message</button>
+        </form>
+
+        <div>
+            <span class="eyebrow">Messages</span>
+            <div th:if="${#lists.isEmpty(complaints)}" class="empty-block">
+                <p class="empty-line">No messages yet.</p>
+            </div>
+            <ul class="flat-list" th:if="${!#lists.isEmpty(complaints)}">
+                <li class="flat-row" th:each="c : ${complaints}">
+                    <div class="flat-row-main">
+                        <span class="flat-row-title" th:text="${c.subject}">Subject</span>
+                        <span class="muted" th:text="${c.message}">Message</span>
+                        <div class="reply-box" th:if="${c.adminReply != null}">
+                            <span class="eyebrow">Reply</span>
+                            <span th:text="${c.adminReply}"></span>
+                        </div>
+                    </div>
+                    <span class="pill" th:classappend="${c.status.name() == 'RESOLVED' ? ' pill-completed' : ''}"
+                          th:text="${c.statusText}">Open</span>
+                </li>
+            </ul>
         </div>
     </div>
 </main>

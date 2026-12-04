@@ -75,7 +75,7 @@ public class PassengerWebController {
         }
         try {
             RideDto created = rideService.createRide(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your ride request has been sent!");
+            redirectAttributes.addFlashAttribute("successMessage", "Ride requested.");
             return "redirect:/passenger/track/" + created.getId();
         } catch (RuntimeException ex) {
             populateBookingModel(user, model);
@@ -100,7 +100,7 @@ public class PassengerWebController {
                     .status(RideStatus.CANCELLED)
                     .reason(reason)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Your ride has been cancelled.");
+            redirectAttributes.addFlashAttribute("successMessage", "Ride cancelled.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -111,7 +111,7 @@ public class PassengerWebController {
     public String payRide(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             rideService.createPayment(id, PaymentMethod.CASH);
-            redirectAttributes.addFlashAttribute("successMessage", "Cash payment recorded. Thank you for riding!");
+            redirectAttributes.addFlashAttribute("successMessage", "Cash payment recorded.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -128,7 +128,7 @@ public class PassengerWebController {
                     .stars(stars)
                     .comment(comment)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Thank you for sharing your feedback!");
+            redirectAttributes.addFlashAttribute("successMessage", "Rating saved.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -187,6 +187,7 @@ public class PassengerWebController {
         User user = authHelperService.getCurrentUser();
         UserDto dto = userService.toDto(user);
         model.addAttribute("user", dto);
+        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
         model.addAttribute("profileForm", UserDto.UpdateRequest.builder()
                 .name(dto.getName())
                 .phone(dto.getPhone())
@@ -203,11 +204,12 @@ public class PassengerWebController {
         User user = authHelperService.getCurrentUser();
         if (bindingResult.hasErrors()) {
             model.addAttribute("user", userService.toDto(user));
+            model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
             return "passenger/profile";
         }
         try {
             userService.updateProfile(user.getId(), form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your profile has been updated.");
+            redirectAttributes.addFlashAttribute("successMessage", "Profile saved.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -234,7 +236,7 @@ public class PassengerWebController {
         }
         try {
             complaintService.createComplaint(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your message has been sent to our support team.");
+            redirectAttributes.addFlashAttribute("successMessage", "Message sent.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }

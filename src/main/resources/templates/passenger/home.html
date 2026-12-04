@@ -1,66 +1,56 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Passenger Home')}"></head>
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
+<main class="page-wrap">
+    <div class="page-head">
         <div>
-            <h1 th:text="'Hello, ' + ${user.name}">Hello</h1>
-            <p class="subtitle">Where would you like to travel today?</p>
+            <span class="eyebrow">Passenger</span>
+            <h1 class="page-title" th:text="${user.name}">Home</h1>
         </div>
-        <a class="btn btn-primary" th:href="@{/passenger/book}">Book a ride</a>
+        <a class="btn btn-primary" th:href="@{/passenger/book}">Book ride</a>
     </div>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="card" th:if="${activeRide != null}" style="border-left:4px solid #0f766e;">
-        <div class="page-header" style="margin-bottom:0.6rem;">
-            <div>
-                <h2 style="margin-bottom:0.2rem;">Your current trip</h2>
-                <p class="subtitle">
-                    <strong th:text="${activeRide.pickupPlaceName}">Pickup</strong>
-                    &rarr;
-                    <strong th:text="${activeRide.dropoffPlaceName}">Drop-off</strong>
-                    &middot; <span class="badge badge-info" th:text="${activeRide.statusText}">Waiting for a driver</span>
-                </p>
-            </div>
-            <a class="btn btn-primary btn-sm" th:href="@{/passenger/track/{id}(id=${activeRide.id})}">Track live</a>
+    <div class="active-ride-strip" th:if="${activeRide != null}">
+        <div class="flat-row-main">
+            <span class="eyebrow">Active trip</span>
+            <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+            <span class="muted" th:text="${activeRide.statusText + ' · Tk ' + activeRide.fare}">Status</span>
         </div>
+        <a class="btn btn-primary btn-sm" th:href="@{/passenger/track/{id}(id=${activeRide.id})}">Track ride</a>
     </div>
 
-    <div class="grid grid-3">
-        <div class="card">
-            <h3>Book a ride</h3>
-            <p class="subtitle" style="margin-bottom:0.9rem;">Choose your pickup and drop-off points and check the estimated fare right away.</p>
-            <a class="btn btn-outline btn-sm" th:href="@{/passenger/book}">Start booking</a>
-        </div>
-        <div class="card">
-            <h3>Your trips</h3>
-            <p class="subtitle" style="margin-bottom:0.9rem;">View past rides, mark cash payments, and rate your drivers.</p>
-            <a class="btn btn-outline btn-sm" th:href="@{/passenger/trips}">Open history</a>
-        </div>
-        <div class="card">
-            <h3>Favorite places</h3>
-            <p class="subtitle" style="margin-bottom:0.9rem;">Save places like Home, Campus, or Office for one-tap booking.</p>
-            <a class="btn btn-outline btn-sm" th:href="@{/passenger/favorites}">Manage favorites</a>
-        </div>
+    <div class="home-actions-row">
+        <a class="action-tile" th:href="@{/passenger/book}">
+            <span>Book ride</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a class="action-tile" th:href="@{/passenger/trips}">
+            <span>Trips</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+        <a class="action-tile" th:href="@{/passenger/favorites}">
+            <span>Saved places</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
     </div>
 
-    <div class="card">
-        <h2>Recent updates</h2>
-        <div th:if="${#lists.isEmpty(notifications)}" class="empty-state">
-            No updates yet. We will let you know here when a driver accepts or completes your trip.
+    <section class="section-spacer">
+        <span class="eyebrow">Updates</span>
+        <div th:if="${#lists.isEmpty(notifications)}" class="empty-block">
+            <p class="empty-line">No updates yet.</p>
+            <a class="btn btn-outline btn-sm" th:href="@{/passenger/book}">Book ride</a>
         </div>
-        <ul th:if="${!#lists.isEmpty(notifications)}" style="list-style:none;">
-            <li th:each="n : ${notifications}" style="padding:0.65rem 0;border-bottom:1px solid #e2e8f0;">
+        <ul class="flat-list" th:if="${!#lists.isEmpty(notifications)}">
+            <li class="flat-row" th:each="n : ${notifications}">
                 <span th:text="${n.message}">Update</span>
-                <span class="subtitle" style="float:right;font-size:0.82rem;"
-                      th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}"></span>
+                <span class="muted" th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}"></span>
             </li>
         </ul>
-    </div>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

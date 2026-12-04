@@ -62,7 +62,7 @@ public class PublicWebController implements ErrorController {
         }
         try {
             userService.registerPassenger(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your passenger account is ready! Please sign in below.");
+            redirectAttributes.addFlashAttribute("successMessage", "Account created. Sign in to continue.");
             return "redirect:/login?portal=passenger";
         } catch (RuntimeException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
@@ -95,7 +95,7 @@ public class PublicWebController implements ErrorController {
         try {
             driverService.registerDriver(form);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Application submitted! Sign in below anytime to check your review status.");
+                    "Application submitted. Sign in to check review status.");
             return "redirect:/login?portal=driver";
         } catch (RuntimeException ex) {
             model.addAttribute("vehicleTypes", VehicleType.values());
@@ -107,9 +107,9 @@ public class PublicWebController implements ErrorController {
     @RequestMapping("/access-denied")
     public String accessDenied(HttpServletResponse response, Model model) {
         response.setStatus(HttpStatus.FORBIDDEN.value());
-        model.addAttribute("pageTitle", "Access Restricted");
+        model.addAttribute("pageTitle", "Access restricted");
         model.addAttribute("friendlyHeading", "You don't have access to this page");
-        model.addAttribute("friendlyMessage", "Please return to your home screen or sign in with the right account.");
+        model.addAttribute("friendlyMessage", "Return to your home screen or sign in with another account.");
         return "error/friendly-error";
     }
 
@@ -118,17 +118,17 @@ public class PublicWebController implements ErrorController {
         Object statusAttr = request.getAttribute("jakarta.servlet.error.status_code");
         int code = statusAttr instanceof Integer i ? i : 500;
         if (code == 403) {
-            model.addAttribute("pageTitle", "Access Restricted");
+            model.addAttribute("pageTitle", "Access restricted");
             model.addAttribute("friendlyHeading", "You don't have access to this page");
-            model.addAttribute("friendlyMessage", "Please return to your home screen.");
+            model.addAttribute("friendlyMessage", "Return to your home screen.");
         } else if (code == 404) {
-            model.addAttribute("pageTitle", "Page Not Found");
-            model.addAttribute("friendlyHeading", "We couldn't find that page");
-            model.addAttribute("friendlyMessage", "The page you are looking for may have moved.");
+            model.addAttribute("pageTitle", "Page not found");
+            model.addAttribute("friendlyHeading", "Page not found");
+            model.addAttribute("friendlyMessage", "The page you requested does not exist.");
         } else {
-            model.addAttribute("pageTitle", "Notice");
+            model.addAttribute("pageTitle", "Error");
             model.addAttribute("friendlyHeading", "Something went wrong, please try again");
-            model.addAttribute("friendlyMessage", "We ran into an unexpected problem. Please go back and try again.");
+            model.addAttribute("friendlyMessage", "Go back and try again.");
         }
         return "error/friendly-error";
     }

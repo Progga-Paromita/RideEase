@@ -55,7 +55,7 @@ public class DriverWebController {
         DriverDto driver = driverService.getDriverByUserId(current.getId());
         driverService.updateAvailability(driver.getId(), online);
         redirectAttributes.addFlashAttribute("successMessage",
-                online ? "You are now online and ready for trips." : "You are now offline.");
+                online ? "Status set to online." : "Status set to offline.");
         return "redirect:/driver/home";
     }
 
@@ -75,7 +75,7 @@ public class DriverWebController {
             rideService.updateRideStatus(id, RideDto.StatusUpdateRequest.builder()
                     .status(RideStatus.ACCEPTED)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "You accepted the trip! Head to the pickup point.");
+            redirectAttributes.addFlashAttribute("successMessage", "Ride accepted.");
             return "redirect:/driver/trip/" + id;
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -106,7 +106,7 @@ public class DriverWebController {
             rideService.updateRideStatus(id, RideDto.StatusUpdateRequest.builder()
                     .status(RideStatus.IN_TRANSIT)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Trip started! Drive safely.");
+            redirectAttributes.addFlashAttribute("successMessage", "Trip started.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -119,7 +119,7 @@ public class DriverWebController {
             rideService.updateRideStatus(id, RideDto.StatusUpdateRequest.builder()
                     .status(RideStatus.COMPLETED)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Trip completed! Great job.");
+            redirectAttributes.addFlashAttribute("successMessage", "Trip completed.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -158,7 +158,7 @@ public class DriverWebController {
             return "driver/profile";
         }
         userService.updateProfile(current.getId(), form);
-        redirectAttributes.addFlashAttribute("successMessage", "Your profile details have been saved.");
+        redirectAttributes.addFlashAttribute("successMessage", "Profile saved.");
         return "redirect:/driver/profile";
     }
 }

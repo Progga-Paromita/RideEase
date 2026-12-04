@@ -5,97 +5,159 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title} + ' — RideEase'">RideEase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<header class="navbar" th:fragment="navbar">
-    <div class="navbar-inner">
-        <a class="brand" th:href="@{/}">
-            <span class="brand-mark">R</span>
+
+<!-- Public & Passenger Slim Top Bar -->
+<header class="topbar" th:fragment="topbar">
+    <div class="topbar-inner">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
             <span>RideEase</span>
         </a>
 
-        <nav class="nav-links" id="mainNav">
+        <button type="button" class="menu-toggle" aria-label="Menu" onclick="document.getElementById('primaryNav').classList.toggle('open')">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+
+        <nav class="topbar-nav" id="primaryNav">
             <th:block sec:authorize="isAnonymous()">
-                <a id="nav-home" th:href="@{/}">Home</a>
-                <span class="nav-divider" aria-hidden="true"></span>
-                <a id="nav-portal-passenger" class="nav-portal-link" th:href="@{/login(portal='passenger')}">Passenger Login</a>
-                <a id="nav-portal-driver" class="nav-portal-link" th:href="@{/login(portal='driver')}">Driver Login</a>
-                <a id="nav-portal-admin" class="nav-portal-link" th:href="@{/login(portal='admin')}">Admin Login</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/login'} ? ' active'" th:href="@{/login}">Sign in</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/register/driver'} ? ' active'" th:href="@{/register/driver}">Drive</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('PASSENGER')">
-                <a th:href="@{/}">Home</a>
-                <a th:href="@{/passenger/home}">Overview</a>
-                <a th:href="@{/passenger/book}">Book a ride</a>
-                <a th:href="@{/passenger/trips}">Your trips</a>
-                <a th:href="@{/passenger/favorites}">Favorites</a>
-                <a th:href="@{/passenger/complaints}">Support</a>
-                <a th:href="@{/passenger/profile}">Profile</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/home'} ? ' active'" th:href="@{/passenger/home}">Home</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/book'} ? ' active'" th:href="@{/passenger/book}">Book</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/trips'} ? ' active'" th:href="@{/passenger/trips}">Trips</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/favorites'} ? ' active'" th:href="@{/passenger/favorites}">Saved places</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/complaints'} ? ' active'" th:href="@{/passenger/complaints}">Support</a>
+                <a class="topbar-link" th:classappend="${currentPath == '/passenger/profile'} ? ' active'" th:href="@{/passenger/profile}">Profile</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('DRIVER')">
-                <a th:href="@{/}">Home</a>
-                <a th:href="@{/driver/home}">Overview</a>
-                <a th:href="@{/driver/requests}">Ride requests</a>
-                <a th:href="@{/driver/earnings}">Earnings</a>
-                <a th:href="@{/driver/profile}">Profile</a>
+                <a class="topbar-link" th:href="@{/driver/home}">Driver panel</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('ADMIN')">
-                <a th:href="@{/}">Home</a>
-                <a th:href="@{/admin/dashboard}">Dashboard</a>
-                <a th:href="@{/admin/users}">Users</a>
-                <a th:href="@{/admin/drivers}">Drivers</a>
-                <a th:href="@{/admin/prices}">Prices</a>
-                <a th:href="@{/admin/places}">Places</a>
-                <a th:href="@{/admin/complaints}">Support</a>
+                <a class="topbar-link" th:href="@{/admin/dashboard}">Admin panel</a>
             </th:block>
+        </nav>
 
+        <div class="topbar-actions">
+            <th:block sec:authorize="isAnonymous()">
+                <a class="btn btn-primary btn-sm" th:href="@{/register}">Get started</a>
+            </th:block>
             <th:block sec:authorize="isAuthenticated()">
-                <form th:action="@{/logout}" method="post" style="display:inline;">
+                <span class="avatar-circle" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+                <form th:action="@{/logout}" method="post" class="nav-form">
                     <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
                 </form>
             </th:block>
-        </nav>
+        </div>
     </div>
-    <script>
-        (function () {
-            const path = window.location.pathname;
-            const params = new URLSearchParams(window.location.search);
-            const portal = params.get('portal');
-            if (path === '/') {
-                const h = document.getElementById('nav-home');
-                if (h) h.style.color = '#0f766e';
-            } else if (path === '/login') {
-                const activePortal = (portal === 'driver' || portal === 'admin') ? portal : 'passenger';
-                const el = document.getElementById('nav-portal-' + activePortal);
-                if (el) el.classList.add('active');
-            } else if (path === '/register') {
-                const el = document.getElementById('nav-portal-passenger');
-                if (el) el.classList.add('active');
-            } else if (path === '/register/driver') {
-                const el = document.getElementById('nav-portal-driver');
-                if (el) el.classList.add('active');
-            }
-        })();
-    </script>
 </header>
 
-<div th:fragment="alerts">
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<!-- App Shell Slim Top Bar (Admin & Driver) -->
+<header class="topbar" th:fragment="shellTopbar">
+    <div class="topbar-inner topbar-fluid">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="topbar-actions">
+            <span class="avatar-circle" th:text="${currentUserInitials}" th:title="${currentUserName}">U</span>
+            <form th:action="@{/logout}" method="post" class="nav-form">
+                <button type="submit" class="btn btn-outline btn-sm">Sign out</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- Driver Left Sidebar -->
+<aside class="app-sidebar" th:fragment="driverSidebar">
+    <span class="sidebar-label">Driver</span>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/home'} ? ' active'" th:href="@{/driver/home}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Home</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/requests'} ? ' active'" th:href="@{/driver/requests}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Requests</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/earnings'} ? ' active'" th:href="@{/driver/earnings}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span>Earnings</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/driver/profile'} ? ' active'" th:href="@{/driver/profile}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>
+        <span>Profile</span>
+    </a>
+</aside>
+
+<!-- Admin Left Sidebar (No "All users" item) -->
+<aside class="app-sidebar" th:fragment="adminSidebar">
+    <span class="sidebar-label">Operations</span>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/dashboard'} ? ' active'" th:href="@{/admin/dashboard}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
+        <span>Dashboard</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/drivers'} ? ' active'" th:href="@{/admin/drivers}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>
+        <span>Drivers</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/prices'} ? ' active'" th:href="@{/admin/prices}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        <span>Prices</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/places'} ? ' active'" th:href="@{/admin/places}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+        <span>Places</span>
+    </a>
+    <a class="sidebar-link" th:classappend="${currentPath == '/admin/complaints'} ? ' active'" th:href="@{/admin/complaints}">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 3V5z"/></svg>
+        <span>Complaints</span>
+    </a>
+</aside>
+
+<!-- Auto-Dismiss Top-Right Flash Toast -->
+<div class="toast-stack" th:fragment="toasts" aria-live="polite">
+    <div th:if="${successMessage}" class="toast" data-toast>
+        <span th:text="${successMessage}">Saved.</span>
+        <button type="button" class="toast-close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    <div th:if="${errorMessage}" class="toast toast-error" data-toast>
+        <span th:text="${errorMessage}">Error.</span>
+        <button type="button" class="toast-close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    <script th:if="${successMessage != null or errorMessage != null}">
+        (function () {
+            setTimeout(function () {
+                document.querySelectorAll('[data-toast]').forEach(function (el) {
+                    el.classList.add('toast-hidden');
+                    setTimeout(function () { el.remove(); }, 300);
+                });
+            }, 4000);
+        })();
+    </script>
 </div>
 
-<footer th:fragment="footer">
+<!-- Simple Footer -->
+<footer class="site-footer" th:fragment="footer">
     <div class="footer-inner">
-        <div>
-            <strong style="color:#0f172a;">RideEase</strong> &mdash; Urban Mobility &amp; Ride-Booking Platform, Khulna
-        </div>
-        <div>
-            KUET &amp; Greater Khulna Service Network &middot; Upfront Fares &amp; Verified Drivers
+        <span>RideEase Khulna</span>
+        <div class="footer-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/login}">Sign in</a>
+            <a th:href="@{/register}">Ride</a>
+            <a th:href="@{/register/driver}">Drive</a>
         </div>
     </div>
 </footer>
+
 </body>
 </html>

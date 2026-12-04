@@ -1,79 +1,124 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1>Platform overview</h1>
-            <p class="subtitle">Live snapshot of RideEase trips, drivers, passengers, and support activity.</p>
-        </div>
-    </div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
 
-    <div class="grid grid-3" style="margin-bottom:1.5rem;">
-        <div class="stat-card">
-            <div class="stat-label">Total income (commission)</div>
-            <div class="stat-value" style="color:#0f766e;" th:text="'Tk ' + ${stats.totalPlatformIncome}">Tk 0.00</div>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Overview</span>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-label">Trips happening now</div>
-            <div class="stat-value" th:text="${stats.tripsHappeningNow}">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Total passengers</div>
-            <div class="stat-value" th:text="${stats.totalPassengers}">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Total drivers</div>
-            <div class="stat-value" th:text="${stats.totalDrivers}">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Pending driver applications</div>
-            <div class="stat-value" th:text="${stats.pendingDriverApplications}">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Open complaints</div>
-            <div class="stat-value" th:text="${stats.openComplaints}">0</div>
-        </div>
-    </div>
 
-    <div class="card">
-        <h2>Activity breakdown</h2>
-        <p class="subtitle">Relative counts across trips, users, and pending items.</p>
-        <div id="activityChart" class="bar-chart"></div>
-    </div>
-</main>
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Income</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${stats.totalPlatformIncome}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Active trips</span>
+                <span class="stat-v" th:text="${stats.tripsHappeningNow}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Passengers</span>
+                <span class="stat-v" th:text="${stats.totalPassengers}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Drivers</span>
+                <span class="stat-v" th:text="${stats.totalDrivers}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Pending drivers</span>
+                <span class="stat-v" th:text="${stats.pendingDriverApplications}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Open complaints</span>
+                <span class="stat-v" th:text="${stats.openComplaints}">0</span>
+            </div>
+        </div>
+
+        <div class="dashboard-lower">
+            <section class="chart-panel">
+                <span class="eyebrow">Trips</span>
+                <h2 class="section-title">Activity</h2>
+                <div id="activityChart" class="bar-chart"></div>
+            </section>
+
+            <section>
+                <span class="eyebrow">Queue</span>
+                <h2 class="section-title">Needs attention</h2>
+
+                <div th:if="${#lists.isEmpty(pendingDrivers) and #lists.isEmpty(openComplaints)}" class="empty-block section-spacer">
+                    <p class="empty-line">Nothing pending right now.</p>
+                </div>
+
+                <ul class="flat-list section-spacer" th:if="${!#lists.isEmpty(pendingDrivers) or !#lists.isEmpty(openComplaints)}">
+                    <li class="flat-row" th:each="d : ${pendingDrivers}">
+                        <div class="flat-row-main">
+                            <span class="flat-row-title" th:text="${d.name}">Driver</span>
+                            <span class="flat-row-meta" th:text="'Driver application · ' + ${d.vehicleLabel}">Application</span>
+                        </div>
+                        <a class="btn btn-outline btn-sm" th:href="@{/admin/drivers}">Review</a>
+                    </li>
+                    <li class="flat-row" th:each="c : ${openComplaints}">
+                        <div class="flat-row-main">
+                            <span class="flat-row-title" th:text="${c.subject}">Complaint</span>
+                            <span class="flat-row-meta" th:text="'Complaint · ' + ${c.userName}">Complaint</span>
+                        </div>
+                        <a class="btn btn-outline btn-sm" th:href="@{/admin/complaints(openId=${c.id})}">Open</a>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+</div>
 
 <script th:inline="javascript">
     (function () {
         const items = [
-            { label: 'Completed trips', value: /*[[${stats.completedTrips}]]*/ 0, color: '#15803d' },
-            { label: 'Trips happening now', value: /*[[${stats.tripsHappeningNow}]]*/ 0, color: '#0f766e' },
-            { label: 'Waiting for a driver', value: /*[[${stats.pendingTrips}]]*/ 0, color: '#0284c7' },
-            { label: 'Cancelled trips', value: /*[[${stats.cancelledTrips}]]*/ 0, color: '#dc2626' },
-            { label: 'Passengers', value: /*[[${stats.totalPassengers}]]*/ 0, color: '#4f46e5' },
-            { label: 'Drivers', value: /*[[${stats.totalDrivers}]]*/ 0, color: '#7c3aed' },
-            { label: 'Pending driver reviews', value: /*[[${stats.pendingDriverApplications}]]*/ 0, color: '#d97706' },
-            { label: 'Open support messages', value: /*[[${stats.openComplaints}]]*/ 0, color: '#ea580c' }
+            { label: 'Completed trips', value: /*[[${stats.completedTrips}]]*/ 0, accent: true },
+            { label: 'Active trips', value: /*[[${stats.tripsHappeningNow}]]*/ 0, accent: false },
+            { label: 'Waiting trips', value: /*[[${stats.pendingTrips}]]*/ 0, accent: false },
+            { label: 'Cancelled trips', value: /*[[${stats.cancelledTrips}]]*/ 0, accent: false },
+            { label: 'Pending drivers', value: /*[[${stats.pendingDriverApplications}]]*/ 0, accent: true },
+            { label: 'Open complaints', value: /*[[${stats.openComplaints}]]*/ 0, accent: false }
         ];
         const maxVal = Math.max(1, ...items.map(function (i) { return i.value; }));
         const container = document.getElementById('activityChart');
 
         items.forEach(function (item) {
-            const pct = Math.max(item.value > 0 ? 4 : 0, Math.round((item.value / maxVal) * 100));
+            const pct = item.value > 0 ? Math.max(4, Math.round((item.value / maxVal) * 100)) : 0;
             const row = document.createElement('div');
             row.className = 'bar-row';
-            row.innerHTML =
-                '<div class="bar-label">' + item.label + '</div>' +
-                '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + item.color + ';"></div></div>' +
-                '<div class="bar-count">' + item.value + '</div>';
+
+            const lbl = document.createElement('div');
+            lbl.className = 'bar-label';
+            lbl.textContent = item.label;
+
+            const track = document.createElement('div');
+            track.className = 'bar-track';
+
+            const fill = document.createElement('div');
+            fill.className = item.accent ? 'bar-fill bar-fill-accent' : 'bar-fill';
+            fill.style.width = pct + '%';
+            track.appendChild(fill);
+
+            const count = document.createElement('div');
+            count.className = 'bar-count';
+            count.textContent = item.value;
+
+            row.appendChild(lbl);
+            row.appendChild(track);
+            row.appendChild(count);
             container.appendChild(row);
         });
     })();
 </script>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

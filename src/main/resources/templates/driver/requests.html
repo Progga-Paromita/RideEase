@@ -1,70 +1,57 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Incoming Ride Requests')}"></head>
+<head th:replace="~{fragments/layout :: head('Requests')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1>Incoming ride requests</h1>
-            <p class="subtitle">Accept a ride to get started, or decline if you cannot take it right now.</p>
-        </div>
-        <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh list</a>
-    </div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="alert alert-info" th:if="${!driver.online}">
-        You are currently marked as offline. You can switch online anytime from your
-        <a th:href="@{/driver/home}">Home page</a>.
-    </div>
-
-    <div class="card" th:if="${activeRide != null}">
-        <p>You have an active trip with <strong th:text="${activeRide.passengerName}"></strong>.
-            <a th:href="@{/driver/trip/{id}(id=${activeRide.id})}">Open active trip &rarr;</a>
-        </p>
-    </div>
-
-    <div class="card" th:if="${#lists.isEmpty(requests)}">
-        <div class="empty-state">
-            <p style="font-size:1.08rem;font-weight:600;margin-bottom:0.4rem;">No incoming ride requests right now</p>
-            <p>Check back in a moment for new passengers nearby.</p>
-        </div>
-    </div>
-
-    <div th:if="${!#lists.isEmpty(requests)}">
-        <div class="card" th:each="r : ${requests}">
-            <div class="page-header" style="margin-bottom:0.5rem;">
-                <div>
-                    <h2 style="margin-bottom:0.2rem;">
-                        <span th:text="${r.pickupPlaceName}">Pickup</span> &rarr;
-                        <span th:text="${r.dropoffPlaceName}">Drop-off</span>
-                    </h2>
-                    <p class="subtitle">
-                        Passenger: <strong th:text="${r.passengerName}">Passenger</strong> &middot;
-                        Requested vehicle: <span th:text="${r.vehicleLabel}">Car</span> &middot;
-                        Distance: <span th:text="${r.distanceKm} + ' km'"></span>
-                    </p>
-                </div>
-                <div style="text-align:right;">
-                    <div style="font-size:1.35rem;font-weight:800;" th:text="'Tk ' + ${r.fare}">Tk 0.00</div>
-                    <div class="subtitle" style="font-size:0.82rem;" th:text="'You keep Tk ' + ${r.driverEarning}"></div>
-                </div>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Incoming</span>
+                <h1 class="page-title">Requests</h1>
             </div>
-
-            <div class="inline-actions" style="margin-top:0.65rem;">
-                <form th:action="@{/driver/requests/{id}/accept(id=${r.id})}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-primary btn-sm">Accept ride</button>
-                </form>
-                <form th:action="@{/driver/requests/{id}/decline(id=${r.id})}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-outline btn-sm">Decline</button>
-                </form>
-            </div>
+            <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh</a>
         </div>
-    </div>
-</main>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+        <div class="inline-notice" th:if="${!driver.online}">
+            You are offline. <a th:href="@{/driver/home}">Go online</a>
+        </div>
+
+        <div class="active-ride-strip" th:if="${activeRide != null}">
+            <div class="flat-row-main">
+                <span class="eyebrow">Active trip</span>
+                <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/driver/trip/{id}(id=${activeRide.id})}">Open trip</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(requests)}" class="empty-block">
+            <p class="empty-line">No requests right now.</p>
+            <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">Refresh</a>
+        </div>
+
+        <ul class="flat-list" th:if="${!#lists.isEmpty(requests)}">
+            <li class="flat-row" th:each="r : ${requests}">
+                <div class="flat-row-main">
+                    <span class="flat-row-title" th:text="${r.pickupPlaceName + ' to ' + r.dropoffPlaceName}">Route</span>
+                    <span class="flat-row-meta" th:text="${r.passengerName + ' · ' + r.vehicleLabel + ' · ' + r.distanceKm + ' km'}">Meta</span>
+                </div>
+                <div class="row-actions">
+                    <span class="section-title num-accent" th:text="'Tk ' + ${r.fare}">Tk 0.00</span>
+                    <form th:action="@{/driver/requests/{id}/accept(id=${r.id})}" method="post" class="nav-form">
+                        <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                    </form>
+                    <form th:action="@{/driver/requests/{id}/decline(id=${r.id})}" method="post" class="nav-form">
+                        <button type="submit" class="btn btn-outline btn-sm">Decline</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </main>
+</div>
 </body>
 </html>
