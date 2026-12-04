@@ -1,40 +1,46 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Earnings & Reviews')}"></head>
+<head th:replace="~{fragments/layout :: head('Earnings')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1>Your earnings &amp; reviews</h1>
-            <p class="subtitle">Track every completed trip, commission summary, and passenger feedback.</p>
-        </div>
-    </div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
 
-    <div class="grid grid-3" style="margin-bottom:1.25rem;">
-        <div class="stat-card">
-            <div class="stat-label">Total earned (fares)</div>
-            <div class="stat-value" th:text="'Tk ' + ${earnings.totalGrossFare}">Tk 0.00</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Platform commission taken</div>
-            <div class="stat-value" th:text="'Tk ' + ${earnings.totalPlatformCommission}">Tk 0.00</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Amount kept</div>
-            <div class="stat-value" style="color:#0f766e;" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</div>
-        </div>
-    </div>
-
-    <div class="grid grid-2">
-        <div class="card">
-            <h2>Completed trips (<span th:text="${earnings.completedTripsCount}">0</span>)</h2>
-            <div th:if="${#lists.isEmpty(earnings.completedTrips)}" class="empty-state">
-                No trips yet
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Ledger</span>
+                <h1 class="page-title">Earnings</h1>
             </div>
-            <div class="table-wrap" th:if="${!#lists.isEmpty(earnings.completedTrips)}">
-                <table>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Total fares</span>
+                <span class="stat-v" th:text="'Tk ' + ${earnings.totalGrossFare}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Commission</span>
+                <span class="stat-v" th:text="'Tk ' + ${earnings.totalPlatformCommission}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Amount kept</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</span>
+            </div>
+        </div>
+
+        <p class="muted" th:text="${earnings.averageRating > 0 ? 'Average rating ' + earnings.averageRating + ' / 5 from ' + #lists.size(earnings.recentReviews) + ' reviews' : 'No ratings yet'}">Rating</p>
+
+        <section class="section-spacer">
+            <span class="eyebrow">Completed trips</span>
+            <div th:if="${#lists.isEmpty(earnings.completedTrips)}" class="empty-block">
+                <p class="empty-line">No completed trips yet.</p>
+                <a class="btn btn-outline btn-sm" th:href="@{/driver/requests}">View requests</a>
+            </div>
+            <div class="table-container" th:if="${!#lists.isEmpty(earnings.completedTrips)}">
+                <table class="data-table stack-mobile">
                     <thead>
                     <tr>
                         <th>Route</th>
@@ -45,38 +51,29 @@
                     </thead>
                     <tbody>
                     <tr th:each="t : ${earnings.completedTrips}">
-                        <td th:text="${t.pickupPlaceName + ' -> ' + t.dropoffPlaceName}"></td>
-                        <td th:text="'Tk ' + ${t.fare}"></td>
-                        <td th:text="'Tk ' + ${t.commissionAmount}"></td>
-                        <td><strong th:text="'Tk ' + ${t.driverEarning}"></strong></td>
+                        <td data-label="Route" th:text="${t.pickupPlaceName + ' to ' + t.dropoffPlaceName}"></td>
+                        <td data-label="Fare" th:text="'Tk ' + ${t.fare}"></td>
+                        <td data-label="Commission" th:text="'Tk ' + ${t.commissionAmount}"></td>
+                        <td data-label="Kept"><strong th:text="'Tk ' + ${t.driverEarning}"></strong></td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
-        <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                <h2 style="margin-bottom:0;">Recent reviews</h2>
-                <span class="badge badge-info"
-                      th:text="${earnings.averageRating > 0 ? 'Average: ' + earnings.averageRating + ' / 5' : 'No ratings yet'}"></span>
-            </div>
-            <div th:if="${#lists.isEmpty(earnings.recentReviews)}" class="empty-state">
-                No passenger reviews yet.
-            </div>
-            <div th:if="${!#lists.isEmpty(earnings.recentReviews)}">
-                <div th:each="rev : ${earnings.recentReviews}" style="padding:0.75rem 0;border-bottom:1px solid #e2e8f0;">
-                    <div style="display:flex;justify-content:space-between;">
-                        <strong th:text="${rev.passengerName}">Passenger</strong>
-                        <span class="badge badge-success" th:text="${rev.stars + ' / 5 stars'}"></span>
+        <section class="section-spacer" th:if="${!#lists.isEmpty(earnings.recentReviews)}">
+            <span class="eyebrow">Reviews</span>
+            <ul class="flat-list">
+                <li class="flat-row" th:each="rev : ${earnings.recentReviews}">
+                    <div class="flat-row-main">
+                        <span class="flat-row-title" th:text="${rev.passengerName}">Passenger</span>
+                        <span class="muted" th:text="${rev.comment}">Comment</span>
                     </div>
-                    <p class="subtitle" style="margin-top:0.25rem;" th:text="${rev.comment}"></p>
-                </div>
-            </div>
-        </div>
-    </div>
-</main>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+                    <strong th:text="${rev.stars + ' / 5'}">5 / 5</strong>
+                </li>
+            </ul>
+        </section>
+    </main>
+</div>
 </body>
 </html>

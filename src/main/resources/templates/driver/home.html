@@ -1,72 +1,47 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Driver Home')}"></head>
+<head th:replace="~{fragments/layout :: head('Driver home')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1 th:text="'Welcome, ' + ${driver.name}">Welcome</h1>
-            <p class="subtitle">
-                <span th:text="${driver.vehicleModel}">Vehicle</span> &middot;
-                <span th:text="${driver.plateNumber}">Plate</span> &middot;
-                Status:
-                <span class="badge" th:classappend="${driver.online ? 'badge-success' : 'badge-warning'}"
-                      th:text="${driver.online ? 'Online' : 'Offline'}">Online</span>
-            </p>
-        </div>
-        <form th:action="@{/driver/availability}" method="post">
-            <input type="hidden" name="online" th:value="${!driver.online}">
-            <button type="submit" class="btn"
-                    th:classappend="${driver.online ? 'btn-outline' : 'btn-primary'}"
-                    th:text="${driver.online ? 'Go Offline' : 'Go Online'}">Toggle</button>
-        </form>
-    </div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: driverSidebar}"></aside>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="card" th:if="${activeRide != null}" style="border-left:4px solid #0f766e;">
-        <div class="page-header" style="margin-bottom:0.4rem;">
+    <main class="app-main">
+        <div class="page-head">
             <div>
-                <h2>Current trip in progress</h2>
-                <p class="subtitle">
-                    Passenger: <strong th:text="${activeRide.passengerName}"></strong> &middot;
-                    <span th:text="${activeRide.pickupPlaceName}"></span> &rarr;
-                    <span th:text="${activeRide.dropoffPlaceName}"></span> &middot;
-                    <span class="badge badge-info" th:text="${activeRide.statusText}"></span>
-                </p>
+                <span class="eyebrow" th:text="${driver.vehicleModel + ' · ' + driver.plateNumber}">Vehicle</span>
+                <h1 class="page-title" th:text="${driver.name}">Driver</h1>
+            </div>
+        </div>
+
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Amount kept</span>
+                <span class="stat-v stat-v-accent" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Completed trips</span>
+                <span class="stat-v" th:text="${earnings.completedTripsCount}">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Average rating</span>
+                <span class="stat-v" th:text="${earnings.averageRating > 0 ? earnings.averageRating + ' / 5' : '—'}">—</span>
+            </div>
+        </div>
+
+        <div class="active-ride-strip" th:if="${activeRide != null}">
+            <div class="flat-row-main">
+                <span class="eyebrow">Active trip</span>
+                <span class="section-title" th:text="${activeRide.pickupPlaceName + ' to ' + activeRide.dropoffPlaceName}">Route</span>
+                <span class="muted" th:text="${activeRide.passengerName + ' · ' + activeRide.statusText}">Passenger</span>
             </div>
             <a class="btn btn-primary btn-sm" th:href="@{/driver/trip/{id}(id=${activeRide.id})}">Open trip</a>
         </div>
-    </div>
 
-    <div class="grid grid-3">
-        <div class="stat-card">
-            <div class="stat-label">Amount kept</div>
-            <div class="stat-value" th:text="'Tk ' + ${earnings.totalAmountKept}">Tk 0.00</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Completed trips</div>
-            <div class="stat-value" th:text="${earnings.completedTripsCount}">0</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Average rating</div>
-            <div class="stat-value" th:text="${earnings.averageRating > 0 ? earnings.averageRating + ' / 5' : 'No ratings yet'}">0.0</div>
-        </div>
-    </div>
-
-    <div class="card" style="margin-top:1.25rem;">
-        <div class="page-header" style="margin-bottom:0.4rem;">
-            <div>
-                <h2>Ready for your next passenger?</h2>
-                <p class="subtitle">Check incoming ride requests from passengers around Khulna.</p>
-            </div>
-            <a class="btn btn-primary" th:href="@{/driver/requests}">View ride requests</a>
-        </div>
-    </div>
-</main>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+        <a th:if="${activeRide == null}" class="btn btn-primary" th:href="@{/driver/requests}">View requests</a>
+    </main>
+</div>
 </body>
 </html>

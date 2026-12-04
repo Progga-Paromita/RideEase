@@ -1,46 +1,61 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container-narrow">
-    <div class="card">
-        <h1 style="margin-bottom:0.4rem;">Create your passenger account</h1>
-        <p class="subtitle" style="margin-bottom:1.25rem;">Start booking quick, reliable rides around Khulna.</p>
+<div class="auth-split">
+    <aside class="auth-brand-panel">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="auth-brand-copy">
+            <p class="auth-brand-headline">Book a bike or car in seconds.</p>
+        </div>
+        <span class="auth-brand-foot">Passenger account</span>
+    </aside>
 
-        <div th:replace="~{fragments/layout :: alerts}"></div>
-
-        <form th:action="@{/register}" th:object="${form}" method="post">
-            <div class="form-group">
-                <label for="name">Full name</label>
-                <input id="name" type="text" th:field="*{name}" class="form-control" required placeholder="Your full name">
-                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    <main class="auth-form-panel">
+        <div class="auth-form-inner">
+            <div class="auth-form-head">
+                <span class="eyebrow">Passenger</span>
+                <h1 class="page-title">Create account</h1>
             </div>
-            <div class="form-group">
-                <label for="email">Email address</label>
-                <input id="email" type="email" th:field="*{email}" class="form-control" required placeholder="you@example.com">
-                <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
-            </div>
-            <div class="form-group">
-                <label for="phone">Phone number</label>
-                <input id="phone" type="text" th:field="*{phone}" class="form-control" required placeholder="017XXXXXXXX">
-                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
-            </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input id="password" type="password" th:field="*{password}" class="form-control" required placeholder="At least 6 characters">
-                <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-            </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Create account</button>
-        </form>
 
-        <p class="subtitle" style="margin-top:1.2rem;text-align:center;">
-            Already have an account? <a th:href="@{/login(portal='passenger')}" style="font-weight:700;">Sign in.</a>
-        </p>
-    </div>
-</main>
+            <div th:if="${errorMessage}" class="inline-error" th:text="${errorMessage}"></div>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+            <form th:action="@{/register}" th:object="${form}" method="post">
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input id="name" type="text" th:field="*{name}" class="input" required autocomplete="name">
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" class="input" required autocomplete="email">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" type="text" th:field="*{phone}" class="input" required autocomplete="tel">
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}" class="input" required autocomplete="new-password">
+                    <span class="field-hint">At least 6 characters.</span>
+                    <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create account</button>
+            </form>
+
+            <div class="auth-foot-link">
+                <span>Have an account? </span>
+                <a th:href="@{/login(type='passenger')}">Sign in</a>
+            </div>
+        </div>
+    </main>
+</div>
 </body>
 </html>

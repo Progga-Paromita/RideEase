@@ -1,324 +1,89 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Urban Ride-Booking Platform')}"></head>
+<head th:replace="~{fragments/layout :: head('Khulna Rides')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
+<main>
+    <section class="hero-section">
+        <div class="hero-copy">
+            <span class="eyebrow">Khulna</span>
+            <h1 class="hero-headline">
+                Point-to-point rides.<br>
+                <span class="hero-headline-muted">Upfront fares, every trip.</span>
+            </h1>
+            <p class="hero-line">Bikes and cars across twelve Khulna landmarks with cash payment on arrival.</p>
 
-    <!-- 1. HERO & LIVE FARE ESTIMATOR -->
-    <section class="hero-split">
-        <div>
-            <span class="hero-eyebrow">Khulna City Mobility Platform</span>
-            <h1>Reliable point-to-point rides with transparent upfront pricing.</h1>
-            <p class="hero-lead">
-                RideEase connects passengers and verified local drivers across Khulna &mdash; from KUET and Fulbarigate
-                to Shibbari, Sonadanga, Dakbangla, and Rupsha Ghat &mdash; with clear fare estimates before every trip.
-            </p>
-
-            <div class="hero-actions" sec:authorize="isAnonymous()">
-                <a class="btn" style="background:#ffffff;color:#0f766e;font-weight:700;"
-                   th:href="@{/login(portal='passenger')}">Book a Ride</a>
-                <a class="btn btn-outline" style="color:#ffffff;border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.12);"
-                   th:href="@{/login(portal='driver')}">Drive with RideEase</a>
+            <div class="hero-cta" sec:authorize="hasRole('PASSENGER')">
+                <a class="btn btn-primary btn-lg" th:href="@{/passenger/book}">Book a ride</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/passenger/trips}">Trips</a>
             </div>
-            <div class="hero-actions" sec:authorize="hasRole('PASSENGER')">
-                <a class="btn" style="background:#ffffff;color:#0f766e;font-weight:700;" th:href="@{/passenger/book}">Book a ride</a>
-                <a class="btn btn-outline" style="color:#ffffff;border-color:rgba(255,255,255,0.45);" th:href="@{/passenger/home}">Passenger dashboard</a>
+            <div class="hero-cta" sec:authorize="hasRole('DRIVER')">
+                <a class="btn btn-primary btn-lg" th:href="@{/driver/requests}">Requests</a>
+                <a class="btn btn-outline btn-lg" th:href="@{/driver/home}">Driver home</a>
             </div>
-            <div class="hero-actions" sec:authorize="hasRole('DRIVER')">
-                <a class="btn" style="background:#ffffff;color:#0f766e;font-weight:700;" th:href="@{/driver/requests}">View ride requests</a>
-                <a class="btn btn-outline" style="color:#ffffff;border-color:rgba(255,255,255,0.45);" th:href="@{/driver/home}">Driver dashboard</a>
-            </div>
-            <div class="hero-actions" sec:authorize="hasRole('ADMIN')">
-                <a class="btn" style="background:#ffffff;color:#0f766e;font-weight:700;" th:href="@{/admin/dashboard}">Open admin dashboard</a>
-            </div>
-
-            <div class="hero-jump-links">
-                <a href="#how-it-works">How It Works</a>
-                <a href="#portals">Platform Features</a>
-                <a href="#pricing">Vehicles &amp; Fares</a>
-                <a href="#coverage">Khulna Landmarks</a>
+            <div class="hero-cta" sec:authorize="hasRole('ADMIN')">
+                <a class="btn btn-primary btn-lg" th:href="@{/admin/drivers}">Admin panel</a>
             </div>
         </div>
 
-        <!-- Instant Public Fare Calculator Card -->
-        <div class="hero-estimator">
-            <h3>Check an instant fare estimate</h3>
-            <p class="subtitle" style="margin-bottom:0.9rem;font-size:0.86rem;">
-                Preview travel distance and fare between any two Khulna landmarks.
-            </p>
-            <div class="form-group" style="margin-bottom:0.75rem;">
-                <label for="homePickup" style="font-size:0.84rem;">Pickup point</label>
-                <select id="homePickup" class="form-control">
-                    <option th:each="p, stat : ${places}"
-                            th:value="${p.id}"
-                            th:selected="${stat.index == 0}"
-                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude}"
-                            th:text="${p.name + (p.area != null ? ' (' + p.area + ')' : '')}"></option>
-                </select>
-            </div>
-            <div class="form-group" style="margin-bottom:0.75rem;">
-                <label for="homeDropoff" style="font-size:0.84rem;">Destination</label>
-                <select id="homeDropoff" class="form-control">
-                    <option th:each="p, stat : ${places}"
-                            th:value="${p.id}"
-                            th:selected="${stat.index == 2}"
-                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude}"
-                            th:text="${p.name + (p.area != null ? ' (' + p.area + ')' : '')}"></option>
-                </select>
-            </div>
-            <div class="form-group" style="margin-bottom:0.85rem;">
-                <label for="homeVehicle" style="font-size:0.84rem;">Vehicle option</label>
-                <select id="homeVehicle" class="form-control">
-                    <option value="CAR">Car (Up to 4 passengers)</option>
-                    <option value="BIKE">Bike (Solo quick ride)</option>
-                </select>
-            </div>
-
-            <div id="homeEstResult" style="background:#f0fdfa;border:1px solid #5eead4;border-radius:8px;padding:0.8rem 0.95rem;margin-bottom:0.85rem;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:0.85rem;color:#475569;">Distance: <strong id="homeEstKm">0.00</strong> km</span>
-                    <span style="font-size:1.15rem;font-weight:800;color:#0f766e;">Tk <span id="homeEstFare">0.00</span></span>
-                </div>
-            </div>
-
-            <a sec:authorize="isAnonymous()" th:href="@{/login(portal='passenger')}" class="btn btn-primary" style="width:100%;">
-                Continue to Passenger Login
-            </a>
-            <a sec:authorize="hasRole('PASSENGER')" th:href="@{/passenger/book}" class="btn btn-primary" style="width:100%;">
-                Book this ride now
-            </a>
-        </div>
-    </section>
-
-    <!-- 2. PLATFORM METRICS STRIP -->
-    <section class="metrics-strip" aria-label="Platform highlights">
-        <div class="metric-item">
-            <div class="metric-number" th:text="${#lists.size(places)}">12</div>
-            <div class="metric-caption">Known Khulna Landmarks</div>
-        </div>
-        <div class="metric-item">
-            <div class="metric-number">Bike &amp; Car</div>
-            <div class="metric-caption">Flexible Vehicle Options</div>
-        </div>
-        <div class="metric-item">
-            <div class="metric-number" th:text="'Tk ' + ${pricing.baseFare}">Tk 30.00</div>
-            <div class="metric-caption">Transparent Base Fare</div>
-        </div>
-        <div class="metric-item">
-            <div class="metric-number">100% Cash</div>
-            <div class="metric-caption">Simple Post-Trip Settlement</div>
-        </div>
-    </section>
-
-    <!-- 3. HOW IT WORKS -->
-    <section id="how-it-works" class="landing-section">
-        <div class="section-heading">
-            <div class="section-kicker">End-to-End Workflow</div>
-            <h2>How a trip works on RideEase</h2>
-            <p class="subtitle">A straightforward four-stage journey designed for clarity and peace of mind.</p>
-        </div>
-
-        <div class="workflow-grid">
-            <div class="workflow-step">
-                <div class="step-badge">1</div>
-                <h3>Select Route &amp; Preview Fare</h3>
-                <p class="subtitle">Choose your pickup and drop-off points or tap a saved favorite place to see the exact distance and fare upfront.</p>
-            </div>
-            <div class="workflow-step">
-                <div class="step-badge">2</div>
-                <h3>Verified Driver Accepts</h3>
-                <p class="subtitle">Available approved drivers see incoming trip requests and accept; the first driver to confirm is matched right away.</p>
-            </div>
-            <div class="workflow-step">
-                <div class="step-badge">3</div>
-                <h3>Follow Progress Live</h3>
-                <p class="subtitle">Your trip page updates automatically from <em>Waiting for a driver</em> to <em>Driver accepted</em>, <em>On the trip</em>, and <em>Completed</em>.</p>
-            </div>
-            <div class="workflow-step">
-                <div class="step-badge">4</div>
-                <h3>Pay Cash &amp; Share Feedback</h3>
-                <p class="subtitle">Settle the fare in cash at arrival, mark the trip as paid, and rate your driver from 1 to 5 stars with a comment.</p>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-illustration">
+                <svg viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path class="svg-route-base" d="M36 206C82 198 94 142 148 134C202 126 226 76 284 54" stroke-width="2.5" stroke-dasharray="6 6"/>
+                    <path class="svg-route-active" d="M36 206C82 198 94 142 148 134" stroke-width="3"/>
+                    <circle class="svg-node-dark" cx="36" cy="206" r="8"/>
+                    <circle class="svg-node-accent" cx="148" cy="134" r="10"/>
+                    <circle class="svg-node-core" cx="148" cy="134" r="4"/>
+                    <circle class="svg-node-dark" cx="284" cy="54" r="8"/>
+                    <rect class="svg-tag-light" x="20" y="222" width="84" height="22" rx="11"/>
+                    <text class="svg-text-dark" x="62" y="237" text-anchor="middle" font-size="11" font-weight="600">KUET Gate</text>
+                    <rect class="svg-tag-dark" x="204" y="18" width="96" height="22" rx="11"/>
+                    <text class="svg-text-light" x="252" y="33" text-anchor="middle" font-size="11" font-weight="600">Dakbangla</text>
+                </svg>
             </div>
         </div>
     </section>
 
-    <!-- 4. THREE DEDICATED PORTALS & FEATURES -->
-    <section id="portals" class="landing-section">
-        <div class="section-heading">
-            <div class="section-kicker">Unified Ecosystem</div>
-            <h2>Built for passengers, drivers, and administrators</h2>
-            <p class="subtitle">Each user group gets a tailored workspace accessed from a single, clean sign-in flow.</p>
+    <section class="home-section">
+        <span class="eyebrow">How it works</span>
+        <div class="steps-strip">
+            <div class="step-item">
+                <span class="step-num">01</span>
+                <span class="step-label">Choose pickup and drop-off</span>
+            </div>
+            <div class="step-item">
+                <span class="step-num">02</span>
+                <span class="step-label">Match a verified driver</span>
+            </div>
+            <div class="step-item">
+                <span class="step-num">03</span>
+                <span class="step-label">Pay cash on arrival</span>
+            </div>
         </div>
 
-        <div class="grid grid-3">
-            <!-- Passenger Portal Card -->
-            <div class="portal-showcase-card">
-                <div>
-                    <span class="badge badge-info" style="margin-bottom:0.65rem;">Passenger Workspace</span>
-                    <h3>For Everyday Riders</h3>
-                    <p class="subtitle">Fast, predictable city travel with complete visibility before and during every trip.</p>
-                    <ul class="feature-checklist">
-                        <li><span class="check-dot">&#10003;</span><span>Instant distance and fare estimate before confirming</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Save favorite places (Home, Campus, Office) for one-click selection</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Live trip tracking with automatic status refresh</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Pre-pickup cancellation with reason &amp; full trip history</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Cash payment confirmation, 1&ndash;5 star ratings, and support desk</span></li>
-                    </ul>
-                </div>
-                <a class="btn btn-primary" th:href="@{/login(portal='passenger')}">Passenger Login &rarr;</a>
+        <div class="stats-band">
+            <div class="stat-item">
+                <span class="stat-k">Places covered</span>
+                <span class="stat-v stat-v-accent" th:text="${#lists.size(places)}">12</span>
             </div>
-
-            <!-- Driver Portal Card -->
-            <div class="portal-showcase-card">
-                <div>
-                    <span class="badge badge-success" style="margin-bottom:0.65rem;">Driver Workspace</span>
-                    <h3>For Partner Drivers</h3>
-                    <p class="subtitle">Flexible hours, clear trip queues, and transparent earnings accounting.</p>
-                    <ul class="feature-checklist">
-                        <li><span class="check-dot">&#10003;</span><span>Online driver application with license, National ID, and vehicle details</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>One-click Go Online / Go Offline availability switch</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Incoming trip queue showing route, passenger, fare, and net payout</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Simple Start Trip and Complete Trip controls</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Detailed earnings ledger, commission breakdown, and passenger reviews</span></li>
-                    </ul>
-                </div>
-                <a class="btn btn-outline" th:href="@{/login(portal='driver')}">Driver Login &rarr;</a>
+            <div class="stat-item">
+                <span class="stat-k">Base fare</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.baseFare}">Tk 30.00</span>
             </div>
-
-            <!-- Admin Portal Card -->
-            <div class="portal-showcase-card">
-                <div>
-                    <span class="badge badge-warning" style="margin-bottom:0.65rem;">Operations &amp; Oversight</span>
-                    <h3>For Platform Administrators</h3>
-                    <p class="subtitle">Centralized control over safety, pricing policy, landmarks, and rider support.</p>
-                    <ul class="feature-checklist">
-                        <li><span class="check-dot">&#10003;</span><span>Live overview cards and activity breakdown bar chart</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Review driver credentials and approve or decline applications</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Pause or reactivate accounts to maintain community safety</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Configure base fare, Bike/Car per-km rates, and commission percent</span></li>
-                        <li><span class="check-dot">&#10003;</span><span>Add or edit Khulna places and reply to support messages</span></li>
-                    </ul>
-                </div>
-                <a class="btn btn-outline" th:href="@{/login(portal='admin')}">Admin Login &rarr;</a>
+            <div class="stat-item">
+                <span class="stat-k">Bike rate</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.bikePerKm} + '/km'">Tk 12.00/km</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-k">Car rate</span>
+                <span class="stat-v" th:text="'Tk ' + ${pricing.carPerKm} + '/km'">Tk 25.00/km</span>
             </div>
         </div>
     </section>
-
-    <!-- 5. VEHICLE CLASSES & TRANSPARENT FARE STRUCTURE -->
-    <section id="pricing" class="landing-section">
-        <div class="section-heading">
-            <div class="section-kicker">Transparent Pricing</div>
-            <h2>Vehicle options &amp; fare calculation</h2>
-            <p class="subtitle">
-                Every fare follows one open formula:
-                <strong>Base Fare + (Distance in km &times; Vehicle Rate per km)</strong>, with no hidden surcharges.
-            </p>
-        </div>
-
-        <div class="grid grid-2">
-            <div class="card" style="margin-bottom:0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                    <h3 style="margin-bottom:0;">Bike &mdash; Solo Quick Ride</h3>
-                    <span class="badge badge-info">1 Passenger Seat</span>
-                </div>
-                <p class="subtitle" style="margin-bottom:1rem;">
-                    Ideal for students and daily commuters looking for agile, budget-friendly travel across city traffic.
-                </p>
-                <p>
-                    <strong>Base Fare:</strong> Tk <span th:text="${pricing.baseFare}">30.00</span> &nbsp;&middot;&nbsp;
-                    <strong>Per Kilometer:</strong> Tk <span th:text="${pricing.bikePerKm}">12.00</span> / km
-                </p>
-            </div>
-
-            <div class="card" style="margin-bottom:0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                    <h3 style="margin-bottom:0;">Car &mdash; Comfortable Sedan</h3>
-                    <span class="badge badge-success">Up to 4 Seats</span>
-                </div>
-                <p class="subtitle" style="margin-bottom:1rem;">
-                    Spacious, weather-protected rides suited for families, group travel, railway station pickups, and luggage.
-                </p>
-                <p>
-                    <strong>Base Fare:</strong> Tk <span th:text="${pricing.baseFare}">30.00</span> &nbsp;&middot;&nbsp;
-                    <strong>Per Kilometer:</strong> Tk <span th:text="${pricing.carPerKm}">25.00</span> / km
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 6. KHULNA LANDMARKS COVERAGE -->
-    <section id="coverage" class="landing-section" style="margin-bottom:1.5rem;">
-        <div class="section-heading">
-            <div class="section-kicker">Service Network</div>
-            <h2>Supported pickup &amp; drop-off places around Khulna</h2>
-            <p class="subtitle">Pre-mapped landmarks with verified coordinates for accurate distance and fare calculation.</p>
-        </div>
-
-        <div class="coverage-grid">
-            <div class="landmark-pill" th:each="p : ${places}">
-                <strong th:text="${p.name}">Place Name</strong>
-                <span th:text="${p.area != null ? p.area : 'Khulna'}">Area</span>
-            </div>
-        </div>
-    </section>
-
 </main>
-
-<script th:inline="javascript">
-    (function () {
-        const baseFare = /*[[${pricing.baseFare}]]*/ 30.0;
-        const bikeRate = /*[[${pricing.bikePerKm}]]*/ 12.0;
-        const carRate = /*[[${pricing.carPerKm}]]*/ 25.0;
-
-        const pickupEl = document.getElementById('homePickup');
-        const dropoffEl = document.getElementById('homeDropoff');
-        const vehicleEl = document.getElementById('homeVehicle');
-        const kmOut = document.getElementById('homeEstKm');
-        const fareOut = document.getElementById('homeEstFare');
-
-        function haversine(lat1, lon1, lat2, lon2) {
-            const R = 6371.0;
-            const rad = function (d) { return d * Math.PI / 180.0; };
-            const dLat = rad(lat2 - lat1);
-            const dLon = rad(lon2 - lon1);
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        }
-
-        function updateHomeEstimate() {
-            if (!pickupEl || !dropoffEl || pickupEl.options.length === 0) return;
-            const p = pickupEl.options[pickupEl.selectedIndex];
-            const d = dropoffEl.options[dropoffEl.selectedIndex];
-            if (!p || !d || p.value === d.value) {
-                kmOut.textContent = '0.00';
-                fareOut.textContent = 'Choose 2 different places';
-                return;
-            }
-            const dist = Number(haversine(
-                parseFloat(p.getAttribute('data-lat')),
-                parseFloat(p.getAttribute('data-lon')),
-                parseFloat(d.getAttribute('data-lat')),
-                parseFloat(d.getAttribute('data-lon'))
-            ).toFixed(2));
-            const rate = vehicleEl.value === 'BIKE' ? Number(bikeRate) : Number(carRate);
-            const fare = (Number(baseFare) + dist * rate).toFixed(2);
-            kmOut.textContent = dist.toFixed(2);
-            fareOut.textContent = fare;
-        }
-
-        if (pickupEl && dropoffEl && vehicleEl) {
-            pickupEl.addEventListener('change', updateHomeEstimate);
-            dropoffEl.addEventListener('change', updateHomeEstimate);
-            vehicleEl.addEventListener('change', updateHomeEstimate);
-            updateHomeEstimate();
-        }
-    })();
-</script>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>

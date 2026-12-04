@@ -298,7 +298,7 @@ class RideEaseIntegrationIT {
     }
 
     @Test
-    void fullRideFlowWithPaymentRatingComplaintAndAdminStatistics() throws Exception {
+    void fullRideFlowWithPaymentRatingAndAdminStatistics() throws Exception {
         Long driverProfileId = registerSampleDriver("full.driver@rideease.com", "DL-FULL-1", "NID-FULL-1", "PLT-FULL-1");
 
         mockMvc.perform(patch("/api/drivers/" + driverProfileId + "/approval")
@@ -339,24 +339,6 @@ class RideEaseIntegrationIT {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.stars").value(5));
 
-        // Passenger sends complaint & Admin resolves it
-        MvcResult compRes = mockMvc.perform(post("/api/complaints")
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"subject\":\"Left umbrella\",\"message\":\"Left my black umbrella in the back seat\"}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-        Long complaintId = objectMapper.readTree(compRes.getResponse().getContentAsString()).get("id").asLong();
-
-        mockMvc.perform(patch("/api/complaints/" + complaintId)
-                        .with(user(adminUser.getEmail()).roles("ADMIN"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"adminReply\":\"Driver found it!\",\"status\":\"RESOLVED\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("RESOLVED"));
-
         // Admin checks statistics
         mockMvc.perform(get("/api/statistics")
                         .with(user(adminUser.getEmail()).roles("ADMIN")))
@@ -365,7 +347,7 @@ class RideEaseIntegrationIT {
     }
 
     @Test
-    void placesAndFavoritesCrudOperationsWorkEndToEnd() throws Exception {
+    void placesCrudOperationsWorkEndToEnd() throws Exception {
         PlaceDto.Request newPlace = PlaceDto.Request.builder()
                 .name("Khulna University Gate")
                 .area("Gollamari")
@@ -383,21 +365,6 @@ class RideEaseIntegrationIT {
                 .andReturn();
         Long placeId = objectMapper.readTree(createdPlace.getResponse().getContentAsString()).get("id").asLong();
 
-        // Passenger saves as favorite and removes it
-        MvcResult favRes = mockMvc.perform(post("/api/users/" + passengerUser.getId() + "/favorite-locations")
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"placeId\":" + placeId + ",\"label\":\"University\"}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-        Long favId = objectMapper.readTree(favRes.getResponse().getContentAsString()).get("id").asLong();
-
-        mockMvc.perform(delete("/api/users/" + passengerUser.getId() + "/favorite-locations/" + favId)
-                        .with(user(passengerUser.getEmail()).roles("PASSENGER"))
-                        .with(csrf()))
-                .andExpect(status().isNoContent());
-
         // Admin updates and deletes the unused place
         newPlace.setArea("KU Campus");
         mockMvc.perform(put("/api/places/" + placeId)
@@ -412,6 +379,71 @@ class RideEaseIntegrationIT {
                         .with(user(adminUser.getEmail()).roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void passengerLoginRejectsWrongTypeAndSucceedsWithPassengerType() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", passengerUser.getEmail())
+                        .param("password", "Passenger@123")
+                        .param("loginType", "driver"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=driver&wrongType=driver"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", passengerUser.getEmail())
+                        .param("password", "Passenger@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/passenger/home"));
+    }
+
+    @Test
+    void driverLoginRejectsWrongTypeAndSucceedsWithDriverType() throws Exception {
+        Long driverProfileId = registerSampleDriver("type.driver@rideease.com", "DL-TYP-1", "NID-TYP-1", "PLT-TYP-1");
+        mockMvc.perform(patch("/api/drivers/" + driverProfileId + "/approval")
+                        .with(user(adminUser.getEmail()).roles("ADMIN"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "type.driver@rideease.com")
+                        .param("password", "Driver@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=passenger&wrongType=passenger"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "type.driver@rideease.com")
+                        .param("password", "Driver@123")
+                        .param("loginType", "driver"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/driver/home"));
+    }
+
+    @Test
+    void adminLoginRejectsWrongTypeAndSucceedsWithAdminType() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", adminUser.getEmail())
+                        .param("password", "Admin@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=passenger&wrongType=passenger"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", adminUser.getEmail())
+                        .param("password", "Admin@123")
+                        .param("loginType", "admin"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/drivers"));
     }
 
     private Long registerSampleDriver(String email, String license, String nid, String plate) throws Exception {

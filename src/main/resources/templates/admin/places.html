@@ -1,113 +1,133 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Known Places')}"></head>
+<head th:replace="~{fragments/layout :: head('Places')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: shellTopbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1>Known places</h1>
-            <p class="subtitle">Manage pickup and drop-off landmarks around Khulna.</p>
-        </div>
-    </div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar}"></aside>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
-
-    <div class="grid grid-2">
-        <div class="card" th:if="${editPlaceId == null}">
-            <h2>Add a new place</h2>
-            <form th:action="@{/admin/places}" th:object="${placeForm}" method="post">
-                <div class="form-group">
-                    <label for="name">Place name</label>
-                    <input id="name" type="text" th:field="*{name}" class="form-control" required placeholder="e.g. Khulna University Gate">
-                    <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="area">Area / neighborhood</label>
-                    <input id="area" type="text" th:field="*{area}" class="form-control" placeholder="e.g. Gollamari">
-                </div>
-                <div class="grid grid-2">
-                    <div class="form-group">
-                        <label for="latitude">Latitude</label>
-                        <input id="latitude" type="number" step="0.0001" th:field="*{latitude}" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="longitude">Longitude</label>
-                        <input id="longitude" type="number" step="0.0001" th:field="*{longitude}" class="form-control" required>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Add place</button>
-            </form>
-        </div>
-
-        <div class="card" th:if="${editPlaceId != null}">
-            <h2>Edit place</h2>
-            <form th:action="@{/admin/places/{id}/edit(id=${editPlaceId})}" th:object="${editForm}" method="post">
-                <div class="form-group">
-                    <label for="editName">Place name</label>
-                    <input id="editName" type="text" th:field="*{name}" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label for="editArea">Area / neighborhood</label>
-                    <input id="editArea" type="text" th:field="*{area}" class="form-control">
-                </div>
-                <div class="grid grid-2">
-                    <div class="form-group">
-                        <label for="editLat">Latitude</label>
-                        <input id="editLat" type="number" step="0.0001" th:field="*{latitude}" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="editLon">Longitude</label>
-                        <input id="editLon" type="number" step="0.0001" th:field="*{longitude}" class="form-control" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" th:field="*{active}"> Available for booking
-                    </label>
-                </div>
-                <div class="inline-actions">
-                    <button type="submit" class="btn btn-primary">Save changes</button>
-                    <a class="btn btn-outline" th:href="@{/admin/places}">Cancel</a>
-                </div>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>All places (<span th:text="${#lists.size(places)}">0</span>)</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Place</th>
-                        <th>Coordinates</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="p : ${places}">
-                        <td>
-                            <strong th:text="${p.name}"></strong>
-                            <div class="subtitle" th:text="${p.area}"></div>
-                        </td>
-                        <td class="subtitle" th:text="${p.latitude + ', ' + p.longitude}"></td>
-                        <td>
-                            <div class="inline-actions">
-                                <a class="btn btn-outline btn-sm" th:href="@{/admin/places(editId=${p.id})}">Edit</a>
-                                <form th:action="@{/admin/places/{id}/delete(id=${p.id})}" method="post" style="display:inline;">
-                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Network</span>
+                <h1 class="page-title">Places</h1>
             </div>
         </div>
-    </div>
-</main>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+        <div class="places-layout">
+            <section class="detail-panel" th:if="${editPlaceId == null}">
+                <span class="eyebrow">New place</span>
+                <form th:action="@{/admin/places}" th:object="${placeForm}" method="post">
+                    <div class="places-form-grid">
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input id="name" type="text" th:field="*{name}" class="input" required placeholder="KUET Main Gate">
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="area">Area</label>
+                            <input id="area" type="text" th:field="*{area}" class="input" placeholder="Fulbarigate">
+                        </div>
+                        <div class="field">
+                            <label for="latitude">Latitude</label>
+                            <input id="latitude" type="number" step="0.0001" th:field="*{latitude}" class="input" required placeholder="22.9005">
+                        </div>
+                        <div class="field">
+                            <label for="longitude">Longitude</label>
+                            <input id="longitude" type="number" step="0.0001" th:field="*{longitude}" class="input" required placeholder="89.5024">
+                        </div>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Add place</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="detail-panel" th:if="${editPlaceId != null}">
+                <span class="eyebrow">Edit place</span>
+                <form th:action="@{/admin/places/{id}/edit(id=${editPlaceId})}" th:object="${editForm}" method="post">
+                    <div class="places-form-grid">
+                        <div class="field">
+                            <label for="editName">Name</label>
+                            <input id="editName" type="text" th:field="*{name}" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label for="editArea">Area</label>
+                            <input id="editArea" type="text" th:field="*{area}" class="input">
+                        </div>
+                        <div class="field">
+                            <label for="editLat">Latitude</label>
+                            <input id="editLat" type="number" step="0.0001" th:field="*{latitude}" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label for="editLon">Longitude</label>
+                            <input id="editLon" type="number" step="0.0001" th:field="*{longitude}" class="input" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="checkbox-row">
+                            <input type="checkbox" th:field="*{active}">
+                            <span>Active</span>
+                        </label>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        <a class="btn btn-outline btn-sm" th:href="@{/admin/places}">Cancel</a>
+                    </div>
+                </form>
+            </section>
+
+            <section>
+                <div class="table-toolbar">
+                    <span class="eyebrow" th:text="${#lists.size(places) + ' places'}">Places</span>
+                    <input type="search" id="placeSearch" class="input table-search" placeholder="Search places" oninput="filterPlacesTable()">
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table stack-mobile" id="placesTable">
+                        <thead>
+                        <tr>
+                            <th>Place</th>
+                            <th>Coordinates</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="p : ${places}">
+                            <td data-label="Place">
+                                <div class="flat-row-main">
+                                    <span class="flat-row-title" th:text="${p.name}"></span>
+                                    <span class="flat-row-meta" th:text="${p.area}"></span>
+                                </div>
+                            </td>
+                            <td data-label="Coordinates" class="muted cell-numeric"
+                                th:text="${#numbers.formatDecimal(p.latitude, 1, 4) + ', ' + #numbers.formatDecimal(p.longitude, 1, 4)}"></td>
+                            <td data-label="Actions" class="cell-actions">
+                                <div class="row-actions row-actions-end">
+                                    <a class="btn btn-outline btn-sm" th:href="@{/admin/places(editId=${p.id})}">Edit</a>
+                                    <form th:action="@{/admin/places/{id}/delete(id=${p.id})}" method="post" class="nav-form">
+                                        <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    function filterPlacesTable() {
+        const q = document.getElementById('placeSearch').value.trim().toLowerCase();
+        document.querySelectorAll('#placesTable tbody tr').forEach(function (row) {
+            row.classList.toggle('hidden', q.length > 0 && row.textContent.toLowerCase().indexOf(q) === -1);
+        });
+    }
+</script>
 </body>
 </html>

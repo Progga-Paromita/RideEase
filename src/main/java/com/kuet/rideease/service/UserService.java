@@ -1,6 +1,5 @@
 package com.kuet.rideease.service;
 
-import com.kuet.rideease.dto.FavoriteLocationDto;
 import com.kuet.rideease.dto.NotificationDto;
 import com.kuet.rideease.dto.PassengerRegistrationRequest;
 import com.kuet.rideease.dto.UserDto;
@@ -25,9 +24,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final FavoriteLocationRepository favoriteLocationRepository;
     private final NotificationRepository notificationRepository;
-    private final PlaceService placeService;
     private final AuthHelperService authHelperService;
     private final PasswordEncoder passwordEncoder;
 
@@ -103,43 +100,6 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<FavoriteLocationDto> getFavoriteLocations(Long userId) {
-        authHelperService.requireSelfOrAdmin(userId);
-        getUserEntityById(userId);
-        return favoriteLocationRepository.findByUserIdOrderByCreatedAtDesc(userId)
-                .stream()
-                .map(this::toFavoriteDto)
-                .toList();
-    }
-
-    @Transactional
-    public FavoriteLocationDto addFavoriteLocation(Long userId, FavoriteLocationDto.Request request) {
-        authHelperService.requireSelfOrAdmin(userId);
-        User user = getUserEntityById(userId);
-        Place place = placeService.getPlaceEntityById(request.getPlaceId());
-
-        if (favoriteLocationRepository.existsByUserIdAndPlaceId(userId, place.getId())) {
-            throw new DuplicateResourceException("You have already saved this place to your favorites.");
-        }
-
-        FavoriteLocation saved = favoriteLocationRepository.save(FavoriteLocation.builder()
-                .user(user)
-                .place(place)
-                .label(request.getLabel().trim())
-                .createdAt(LocalDateTime.now())
-                .build());
-        return toFavoriteDto(saved);
-    }
-
-    @Transactional
-    public void removeFavoriteLocation(Long userId, Long favId) {
-        authHelperService.requireSelfOrAdmin(userId);
-        FavoriteLocation fav = favoriteLocationRepository.findByIdAndUserId(favId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Favorite place not found."));
-        favoriteLocationRepository.delete(fav);
-    }
-
-    @Transactional(readOnly = true)
     public List<NotificationDto> getRecentNotifications(Long userId) {
         authHelperService.requireSelfOrAdmin(userId);
         return notificationRepository.findTop10ByUserIdOrderByCreatedAtDesc(userId)
@@ -172,18 +132,6 @@ public class UserService {
                 .active(user.isActive())
                 .userTypes(friendlyTypes)
                 .createdAt(user.getCreatedAt())
-                .build();
-    }
-
-    private FavoriteLocationDto toFavoriteDto(FavoriteLocation fav) {
-        return FavoriteLocationDto.builder()
-                .id(fav.getId())
-                .userId(fav.getUser().getId())
-                .placeId(fav.getPlace().getId())
-                .placeName(fav.getPlace().getName())
-                .placeArea(fav.getPlace().getArea())
-                .label(fav.getLabel())
-                .createdAt(fav.getCreatedAt())
                 .build();
     }
 }

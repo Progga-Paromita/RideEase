@@ -24,7 +24,6 @@ public class PassengerWebController {
     private final PlaceService placeService;
     private final PricingService pricingService;
     private final RideService rideService;
-    private final ComplaintService complaintService;
 
     @GetMapping("/home")
     public String home(Model model) {
@@ -75,7 +74,7 @@ public class PassengerWebController {
         }
         try {
             RideDto created = rideService.createRide(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your ride request has been sent!");
+            redirectAttributes.addFlashAttribute("successMessage", "Ride requested.");
             return "redirect:/passenger/track/" + created.getId();
         } catch (RuntimeException ex) {
             populateBookingModel(user, model);
@@ -100,7 +99,7 @@ public class PassengerWebController {
                     .status(RideStatus.CANCELLED)
                     .reason(reason)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Your ride has been cancelled.");
+            redirectAttributes.addFlashAttribute("successMessage", "Ride cancelled.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -111,7 +110,7 @@ public class PassengerWebController {
     public String payRide(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             rideService.createPayment(id, PaymentMethod.CASH);
-            redirectAttributes.addFlashAttribute("successMessage", "Cash payment recorded. Thank you for riding!");
+            redirectAttributes.addFlashAttribute("successMessage", "Cash payment recorded.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -128,7 +127,7 @@ public class PassengerWebController {
                     .stars(stars)
                     .comment(comment)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Thank you for sharing your feedback!");
+            redirectAttributes.addFlashAttribute("successMessage", "Rating saved.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -139,47 +138,6 @@ public class PassengerWebController {
     public String trips(Model model) {
         model.addAttribute("trips", rideService.getRidesForCurrentUser());
         return "passenger/trips";
-    }
-
-    @GetMapping("/favorites")
-    public String favorites(Model model) {
-        User user = authHelperService.getCurrentUser();
-        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
-        model.addAttribute("places", placeService.getActivePlaces());
-        model.addAttribute("favoriteForm", new FavoriteLocationDto.Request());
-        return "passenger/favorites";
-    }
-
-    @PostMapping("/favorites")
-    public String addFavorite(@Valid @ModelAttribute("favoriteForm") FavoriteLocationDto.Request form,
-                              BindingResult bindingResult,
-                              RedirectAttributes redirectAttributes,
-                              Model model) {
-        User user = authHelperService.getCurrentUser();
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
-            model.addAttribute("places", placeService.getActivePlaces());
-            return "passenger/favorites";
-        }
-        try {
-            userService.addFavoriteLocation(user.getId(), form);
-            redirectAttributes.addFlashAttribute("successMessage", "Saved to your favorite places.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/favorites";
-    }
-
-    @PostMapping("/favorites/{favId}/delete")
-    public String removeFavorite(@PathVariable Long favId, RedirectAttributes redirectAttributes) {
-        User user = authHelperService.getCurrentUser();
-        try {
-            userService.removeFavoriteLocation(user.getId(), favId);
-            redirectAttributes.addFlashAttribute("successMessage", "Removed from your favorite places.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/favorites";
     }
 
     @GetMapping("/profile")
@@ -207,43 +165,15 @@ public class PassengerWebController {
         }
         try {
             userService.updateProfile(user.getId(), form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your profile has been updated.");
+            redirectAttributes.addFlashAttribute("successMessage", "Profile saved.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/passenger/profile";
     }
 
-    @GetMapping("/complaints")
-    public String complaints(Model model) {
-        model.addAttribute("complaints", complaintService.getComplaintsForCurrentUser());
-        model.addAttribute("trips", rideService.getRidesForCurrentUser());
-        model.addAttribute("complaintForm", new ComplaintDto.CreateRequest());
-        return "passenger/complaints";
-    }
-
-    @PostMapping("/complaints")
-    public String submitComplaint(@Valid @ModelAttribute("complaintForm") ComplaintDto.CreateRequest form,
-                                  BindingResult bindingResult,
-                                  RedirectAttributes redirectAttributes,
-                                  Model model) {
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("complaints", complaintService.getComplaintsForCurrentUser());
-            model.addAttribute("trips", rideService.getRidesForCurrentUser());
-            return "passenger/complaints";
-        }
-        try {
-            complaintService.createComplaint(form);
-            redirectAttributes.addFlashAttribute("successMessage", "Your message has been sent to our support team.");
-        } catch (RuntimeException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
-        }
-        return "redirect:/passenger/complaints";
-    }
-
     private void populateBookingModel(User user, Model model) {
         model.addAttribute("places", placeService.getActivePlaces());
-        model.addAttribute("favorites", userService.getFavoriteLocations(user.getId()));
         model.addAttribute("pricing", pricingService.getPricingSettings());
         model.addAttribute("vehicleTypes", VehicleType.values());
     }
