@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Driver Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container" style="max-width:780px;">
+    <div class="page-header">
+        <div>
+            <h1>Driver profile</h1>
+            <p class="subtitle">Manage your contact details and view your registered vehicle.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>Personal information</h2>
+            <form th:action="@{/driver/profile}" th:object="${profileForm}" method="post">
+                <div class="form-group">
+                    <label>Email address</label>
+                    <input type="text" class="form-control" th:value="${driver.email}" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input id="name" type="text" th:field="*{name}" class="form-control" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone number</label>
+                    <input id="phone" type="text" th:field="*{phone}" class="form-control" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>License &amp; vehicle details</h2>
+            <p style="margin-bottom:0.5rem;"><strong>Driving license:</strong> <span th:text="${driver.licenseNumber}"></span></p>
+            <p style="margin-bottom:0.5rem;"><strong>National ID:</strong> <span th:text="${driver.nationalId}"></span></p>
+            <p style="margin-bottom:0.5rem;"><strong>Vehicle type:</strong> <span th:text="${driver.vehicleLabel}"></span></p>
+            <p style="margin-bottom:0.5rem;"><strong>Model:</strong> <span th:text="${driver.vehicleModel}"></span></p>
+            <p style="margin-bottom:0.5rem;"><strong>Plate number:</strong> <span th:text="${driver.plateNumber}"></span></p>
+            <p><strong>Seats:</strong> <span th:text="${driver.seatCount}"></span></p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

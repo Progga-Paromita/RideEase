@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fare & Commission Prices')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container-narrow">
+    <div class="page-header">
+        <div>
+            <h1>Fare &amp; commission prices</h1>
+            <p class="subtitle">Update trip fares and platform commission. Changes apply immediately to new estimates and bookings.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <form th:action="@{/admin/prices}" th:object="${priceForm}" method="post">
+            <div class="form-group">
+                <label for="baseFare">Base fare (Tk)</label>
+                <input id="baseFare" type="number" step="0.01" min="0" th:field="*{baseFare}" class="form-control" required>
+                <div class="field-error" th:if="${#fields.hasErrors('baseFare')}" th:errors="*{baseFare}"></div>
+            </div>
+            <div class="form-group">
+                <label for="bikePerKm">Bike price per kilometer (Tk)</label>
+                <input id="bikePerKm" type="number" step="0.01" min="0.01" th:field="*{bikePerKm}" class="form-control" required>
+                <div class="field-error" th:if="${#fields.hasErrors('bikePerKm')}" th:errors="*{bikePerKm}"></div>
+            </div>
+            <div class="form-group">
+                <label for="carPerKm">Car price per kilometer (Tk)</label>
+                <input id="carPerKm" type="number" step="0.01" min="0.01" th:field="*{carPerKm}" class="form-control" required>
+                <div class="field-error" th:if="${#fields.hasErrors('carPerKm')}" th:errors="*{carPerKm}"></div>
+            </div>
+            <div class="form-group">
+                <label for="commissionPercent">Platform commission (%)</label>
+                <input id="commissionPercent" type="number" step="0.01" min="0" max="90" th:field="*{commissionPercent}" class="form-control" required>
+                <div class="field-error" th:if="${#fields.hasErrors('commissionPercent')}" th:errors="*{commissionPercent}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save prices</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

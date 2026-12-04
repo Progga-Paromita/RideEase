@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Welcome')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+    <section class="hero">
+        <h1>Everyday rides across Khulna, made simple.</h1>
+        <p>Pick your starting point and destination, see your exact fare upfront, and travel comfortably by Bike or Car.</p>
+        <div class="hero-actions" sec:authorize="isAnonymous()">
+            <a class="btn btn-outline" style="background:#ffffff;color:#0f766e;" th:href="@{/register}">Book a ride</a>
+            <a class="btn btn-outline" th:href="@{/register/driver}">Drive with RideEase</a>
+            <a class="btn btn-outline" th:href="@{/login}">Sign in</a>
+        </div>
+        <div class="hero-actions" sec:authorize="hasRole('PASSENGER')">
+            <a class="btn btn-outline" style="background:#ffffff;color:#0f766e;" th:href="@{/passenger/book}">Book a ride</a>
+            <a class="btn btn-outline" th:href="@{/passenger/trips}">Your trips</a>
+        </div>
+        <div class="hero-actions" sec:authorize="hasRole('DRIVER')">
+            <a class="btn btn-outline" style="background:#ffffff;color:#0f766e;" th:href="@{/driver/requests}">View ride requests</a>
+            <a class="btn btn-outline" th:href="@{/driver/home}">Driver home</a>
+        </div>
+        <div class="hero-actions" sec:authorize="hasRole('ADMIN')">
+            <a class="btn btn-outline" style="background:#ffffff;color:#0f766e;" th:href="@{/admin/dashboard}">Open dashboard</a>
+        </div>
+    </section>
+
+    <div class="grid grid-3">
+        <div class="card">
+            <h3>Clear upfront fares</h3>
+            <p class="subtitle">Know the exact distance and fare between KUET, Fulbarigate, Shibbari, Sonadanga, and more before you book.</p>
+        </div>
+        <div class="card">
+            <h3>Trusted local drivers</h3>
+            <p class="subtitle">Every driver is reviewed and approved by our team before taking any trips.</p>
+        </div>
+        <div class="card">
+            <h3>Simple cash payment</h3>
+            <p class="subtitle">Pay easily with cash at the end of your trip and rate your experience in seconds.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

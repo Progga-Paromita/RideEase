@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book a ride')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container" style="max-width:780px;">
+    <div class="page-header">
+        <div>
+            <h1>Book a ride</h1>
+            <p class="subtitle">Select your pickup and destination to preview distance and fare before confirming.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <form th:action="@{/passenger/book}" th:object="${bookingForm}" method="post" id="bookingForm">
+            <div class="form-group">
+                <label for="pickupSelect">Pickup place</label>
+                <select id="pickupSelect" th:field="*{pickupPlaceId}" class="form-control" required>
+                    <option value="">-- Choose pickup place --</option>
+                    <option th:each="p : ${places}"
+                            th:value="${p.id}"
+                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude}"
+                            th:text="${p.name + (p.area != null ? ' (' + p.area + ')' : '')}"></option>
+                </select>
+                <div class="quick-chips" th:if="${!#lists.isEmpty(favorites)}">
+                    <span class="subtitle" style="font-size:0.82rem;align-self:center;">Quick pickup:</span>
+                    <button type="button" class="chip"
+                            th:each="fav : ${favorites}"
+                            th:attr="data-place-id=${fav.placeId}"
+                            onclick="selectPlace('pickupSelect', this.getAttribute('data-place-id'))"
+                            th:text="${fav.label + ' (' + fav.placeName + ')'}"></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="dropoffSelect">Drop-off place</label>
+                <select id="dropoffSelect" th:field="*{dropoffPlaceId}" class="form-control" required>
+                    <option value="">-- Choose drop-off place --</option>
+                    <option th:each="p : ${places}"
+                            th:value="${p.id}"
+                            th:attr="data-lat=${p.latitude},data-lon=${p.longitude}"
+                            th:text="${p.name + (p.area != null ? ' (' + p.area + ')' : '')}"></option>
+                </select>
+                <div class="quick-chips" th:if="${!#lists.isEmpty(favorites)}">
+                    <span class="subtitle" style="font-size:0.82rem;align-self:center;">Quick drop-off:</span>
+                    <button type="button" class="chip"
+                            th:each="fav : ${favorites}"
+                            th:attr="data-place-id=${fav.placeId}"
+                            onclick="selectPlace('dropoffSelect', this.getAttribute('data-place-id'))"
+                            th:text="${fav.label + ' (' + fav.placeName + ')'}"></button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="vehicleSelect">Choose vehicle</label>
+                <select id="vehicleSelect" th:field="*{vehicleType}" class="form-control" required>
+                    <option th:each="vt : ${vehicleTypes}" th:value="${vt}" th:text="${vt.friendlyText}"></option>
+                </select>
+            </div>
+
+            <div id="estimateBox" class="estimate-box" style="display:none;">
+                <h3 style="margin-bottom:0.35rem;">Estimated trip summary</h3>
+                <p>
+                    Distance: <strong id="estDistance">0.00</strong> km
+                    &middot; Vehicle: <strong id="estVehicle">Car</strong>
+                </p>
+                <p style="font-size:1.3rem;margin-top:0.3rem;">
+                    Estimated fare: <strong>Tk <span id="estFare">0.00</span></strong>
+                    <span class="subtitle" style="font-size:0.85rem;">(Pay with Cash after arrival)</span>
+                </p>
+            </div>
+
+            <div id="samePlaceNotice" class="alert alert-danger" style="display:none;">
+                Please choose two different places for pickup and drop-off.
+            </div>
+
+            <button type="submit" id="confirmBtn" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">
+                Confirm &amp; request ride
+            </button>
+        </form>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    const baseFare = /*[[${pricing.baseFare}]]*/ 30.0;
+    const bikePerKm = /*[[${pricing.bikePerKm}]]*/ 12.0;
+    const carPerKm = /*[[${pricing.carPerKm}]]*/ 25.0;
+
+    function selectPlace(selectId, placeId) {
+        const el = document.getElementById(selectId);
+        el.value = placeId;
+        recalculatePreview();
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371.0;
+        const toRad = deg => deg * Math.PI / 180.0;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function recalculatePreview() {
+        const pickup = document.getElementById('pickupSelect');
+        const dropoff = document.getElementById('dropoffSelect');
+        const vehicle = document.getElementById('vehicleSelect').value;
+        const box = document.getElementById('estimateBox');
+        const sameNotice = document.getElementById('samePlaceNotice');
+        const btn = document.getElementById('confirmBtn');
+
+        if (!pickup.value || !dropoff.value) {
+            box.style.display = 'none';
+            sameNotice.style.display = 'none';
+            btn.disabled = false;
+            return;
+        }
+        if (pickup.value === dropoff.value) {
+            box.style.display = 'none';
+            sameNotice.style.display = 'block';
+            btn.disabled = true;
+            return;
+        }
+        sameNotice.style.display = 'none';
+        btn.disabled = false;
+
+        const pOpt = pickup.options[pickup.selectedIndex];
+        const dOpt = dropoff.options[dropoff.selectedIndex];
+        const dist = Number(haversineKm(
+            parseFloat(pOpt.getAttribute('data-lat')),
+            parseFloat(pOpt.getAttribute('data-lon')),
+            parseFloat(dOpt.getAttribute('data-lat')),
+            parseFloat(dOpt.getAttribute('data-lon'))
+        ).toFixed(2));
+
+        const rate = vehicle === 'BIKE' ? Number(bikePerKm) : Number(carPerKm);
+        const fare = (Number(baseFare) + dist * rate).toFixed(2);
+
+        document.getElementById('estDistance').textContent = dist.toFixed(2);
+        document.getElementById('estVehicle').textContent = vehicle === 'BIKE' ? 'Bike' : 'Car';
+        document.getElementById('estFare').textContent = fare;
+        box.style.display = 'block';
+    }
+
+    document.getElementById('pickupSelect').addEventListener('change', recalculatePreview);
+    document.getElementById('dropoffSelect').addEventListener('change', recalculatePreview);
+    document.getElementById('vehicleSelect').addEventListener('change', recalculatePreview);
+    recalculatePreview();
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

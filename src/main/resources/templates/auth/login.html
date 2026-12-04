@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container-narrow">
+    <div class="card">
+        <h1 style="margin-bottom:0.4rem;">Sign in to RideEase</h1>
+        <p class="subtitle" style="margin-bottom:1.25rem;">Welcome back! Enter your email and password below.</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div th:if="${param.paused}" class="alert alert-danger">
+            Your account is paused. Please contact support.
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger">
+            Incorrect email or password. Please try again.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-info">
+            You have signed out safely.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" class="form-control" required autofocus placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+        </form>
+
+        <p class="subtitle" style="margin-top:1.2rem;text-align:center;">
+            New here? <a th:href="@{/register}">Create a passenger account</a> or <a th:href="@{/register/driver}">apply to drive</a>.
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
