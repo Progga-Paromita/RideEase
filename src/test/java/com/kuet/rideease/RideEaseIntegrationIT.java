@@ -414,6 +414,71 @@ class RideEaseIntegrationIT {
                 .andExpect(status().isNoContent());
     }
 
+    @Test
+    void passengerLoginRejectsWrongTypeAndSucceedsWithPassengerType() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", passengerUser.getEmail())
+                        .param("password", "Passenger@123")
+                        .param("loginType", "driver"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=driver&wrongType=driver"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", passengerUser.getEmail())
+                        .param("password", "Passenger@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/passenger/home"));
+    }
+
+    @Test
+    void driverLoginRejectsWrongTypeAndSucceedsWithDriverType() throws Exception {
+        Long driverProfileId = registerSampleDriver("type.driver@rideease.com", "DL-TYP-1", "NID-TYP-1", "PLT-TYP-1");
+        mockMvc.perform(patch("/api/drivers/" + driverProfileId + "/approval")
+                        .with(user(adminUser.getEmail()).roles("ADMIN"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"APPROVED\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "type.driver@rideease.com")
+                        .param("password", "Driver@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=passenger&wrongType=passenger"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", "type.driver@rideease.com")
+                        .param("password", "Driver@123")
+                        .param("loginType", "driver"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/driver/home"));
+    }
+
+    @Test
+    void adminLoginRejectsWrongTypeAndSucceedsWithAdminType() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", adminUser.getEmail())
+                        .param("password", "Admin@123")
+                        .param("loginType", "passenger"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?type=passenger&wrongType=passenger"));
+
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("email", adminUser.getEmail())
+                        .param("password", "Admin@123")
+                        .param("loginType", "admin"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/dashboard"));
+    }
+
     private Long registerSampleDriver(String email, String license, String nid, String plate) throws Exception {
         DriverRegistrationRequest req = DriverRegistrationRequest.builder()
                 .name("Sample Driver")

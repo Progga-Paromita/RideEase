@@ -63,7 +63,7 @@ public class PublicWebController implements ErrorController {
         try {
             userService.registerPassenger(form);
             redirectAttributes.addFlashAttribute("successMessage", "Account created. Sign in to continue.");
-            return "redirect:/login?portal=passenger";
+            return "redirect:/login?type=passenger";
         } catch (RuntimeException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
             return "auth/register";
@@ -96,7 +96,7 @@ public class PublicWebController implements ErrorController {
             driverService.registerDriver(form);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Application submitted. Sign in to check review status.");
-            return "redirect:/login?portal=driver";
+            return "redirect:/login?type=driver";
         } catch (RuntimeException ex) {
             model.addAttribute("vehicleTypes", VehicleType.values());
             model.addAttribute("errorMessage", ex.getMessage());

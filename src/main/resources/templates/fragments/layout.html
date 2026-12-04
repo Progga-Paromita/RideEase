@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
@@ -26,8 +27,9 @@
 
         <nav class="topbar-nav" id="primaryNav">
             <th:block sec:authorize="isAnonymous()">
-                <a class="topbar-link" th:classappend="${currentPath == '/login'} ? ' active'" th:href="@{/login}">Sign in</a>
-                <a class="topbar-link" th:classappend="${currentPath == '/register/driver'} ? ' active'" th:href="@{/register/driver}">Drive</a>
+                <a class="topbar-link" th:href="@{/login(type='passenger')}">Passenger login</a>
+                <a class="topbar-link" th:href="@{/login(type='driver')}">Driver login</a>
+                <a class="topbar-link" th:href="@{/login(type='admin')}">Admin login</a>
             </th:block>
 
             <th:block sec:authorize="hasRole('PASSENGER')">
@@ -152,9 +154,9 @@
         <span>RideEase Khulna</span>
         <div class="footer-links">
             <a th:href="@{/}">Home</a>
-            <a th:href="@{/login}">Sign in</a>
-            <a th:href="@{/register}">Ride</a>
-            <a th:href="@{/register/driver}">Drive</a>
+            <a th:href="@{/login(type='passenger')}">Passenger login</a>
+            <a th:href="@{/login(type='driver')}">Driver login</a>
+            <a th:href="@{/login(type='admin')}">Admin login</a>
         </div>
     </div>
 </footer>

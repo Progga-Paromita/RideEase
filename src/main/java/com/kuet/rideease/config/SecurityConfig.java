@@ -27,6 +27,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -52,7 +53,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/register", "/register/driver",
-                                "/css/**", "/js/**", "/favicon.ico",
+                                "/css/**", "/js/**", "/favicon.ico", "/favicon.svg",
                                 "/actuator/health", "/actuator/prometheus",
                                 "/error", "/access-denied").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/passengers", "/api/drivers").permitAll()
@@ -103,6 +104,22 @@ public class SecurityConfig {
             Optional<User> userOpt = userRepository.findByEmailIgnoreCase(authentication.getName());
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
+                String requestedType = request.getParameter("loginType");
+                if (requestedType != null && !requestedType.isBlank()) {
+                    String normalized = requestedType.trim().toLowerCase();
+                    boolean matches = switch (normalized) {
+                        case "passenger" -> user.hasRole(RoleName.ROLE_PASSENGER);
+                        case "driver" -> user.hasRole(RoleName.ROLE_DRIVER);
+                        case "admin" -> user.hasRole(RoleName.ROLE_ADMIN);
+                        default -> false;
+                    };
+                    if (!matches) {
+                        new SecurityContextLogoutHandler().logout(request, response, authentication);
+                        String safeType = ("driver".equals(normalized) || "admin".equals(normalized)) ? normalized : "passenger";
+                        response.sendRedirect("/login?type=" + safeType + "&wrongType=" + safeType);
+                        return;
+                    }
+                }
                 if (user.hasRole(RoleName.ROLE_ADMIN)) {
                     response.sendRedirect("/admin/dashboard");
                     return;
