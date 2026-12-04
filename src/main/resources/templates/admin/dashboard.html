@@ -43,82 +43,32 @@
             </div>
         </div>
 
-        <div class="dashboard-lower">
-            <section class="chart-panel">
-                <span class="eyebrow">Trips</span>
-                <h2 class="section-title">Activity</h2>
-                <div id="activityChart" class="bar-chart"></div>
-            </section>
+        <section class="section-spacer">
+            <span class="eyebrow">Queue</span>
+            <h2 class="section-title">Needs attention</h2>
 
-            <section>
-                <span class="eyebrow">Queue</span>
-                <h2 class="section-title">Needs attention</h2>
+            <div th:if="${#lists.isEmpty(pendingDrivers) and #lists.isEmpty(openComplaints)}" class="empty-block section-spacer">
+                <p class="empty-line">Nothing pending right now.</p>
+            </div>
 
-                <div th:if="${#lists.isEmpty(pendingDrivers) and #lists.isEmpty(openComplaints)}" class="empty-block section-spacer">
-                    <p class="empty-line">Nothing pending right now.</p>
-                </div>
-
-                <ul class="flat-list section-spacer" th:if="${!#lists.isEmpty(pendingDrivers) or !#lists.isEmpty(openComplaints)}">
-                    <li class="flat-row" th:each="d : ${pendingDrivers}">
-                        <div class="flat-row-main">
-                            <span class="flat-row-title" th:text="${d.name}">Driver</span>
-                            <span class="flat-row-meta" th:text="'Driver application · ' + ${d.vehicleLabel}">Application</span>
-                        </div>
-                        <a class="btn btn-outline btn-sm" th:href="@{/admin/drivers}">Review</a>
-                    </li>
-                    <li class="flat-row" th:each="c : ${openComplaints}">
-                        <div class="flat-row-main">
-                            <span class="flat-row-title" th:text="${c.subject}">Complaint</span>
-                            <span class="flat-row-meta" th:text="'Complaint · ' + ${c.userName}">Complaint</span>
-                        </div>
-                        <a class="btn btn-outline btn-sm" th:href="@{/admin/complaints(openId=${c.id})}">Open</a>
-                    </li>
-                </ul>
-            </section>
-        </div>
+            <ul class="flat-list section-spacer" th:if="${!#lists.isEmpty(pendingDrivers) or !#lists.isEmpty(openComplaints)}">
+                <li class="flat-row" th:each="d : ${pendingDrivers}">
+                    <div class="flat-row-main">
+                        <span class="flat-row-title" th:text="${d.name}">Driver</span>
+                        <span class="flat-row-meta" th:text="'Driver application · ' + ${d.vehicleLabel}">Application</span>
+                    </div>
+                    <a class="btn btn-outline btn-sm" th:href="@{/admin/drivers}">Review</a>
+                </li>
+                <li class="flat-row" th:each="c : ${openComplaints}">
+                    <div class="flat-row-main">
+                        <span class="flat-row-title" th:text="${c.subject}">Complaint</span>
+                        <span class="flat-row-meta" th:text="'Complaint · ' + ${c.userName}">Complaint</span>
+                    </div>
+                    <a class="btn btn-outline btn-sm" th:href="@{/admin/complaints(openId=${c.id})}">Open</a>
+                </li>
+            </ul>
+        </section>
     </main>
 </div>
-
-<script th:inline="javascript">
-    (function () {
-        const items = [
-            { label: 'Completed trips', value: /*[[${stats.completedTrips}]]*/ 0, accent: true },
-            { label: 'Active trips', value: /*[[${stats.tripsHappeningNow}]]*/ 0, accent: false },
-            { label: 'Waiting trips', value: /*[[${stats.pendingTrips}]]*/ 0, accent: false },
-            { label: 'Cancelled trips', value: /*[[${stats.cancelledTrips}]]*/ 0, accent: false },
-            { label: 'Pending drivers', value: /*[[${stats.pendingDriverApplications}]]*/ 0, accent: true },
-            { label: 'Open complaints', value: /*[[${stats.openComplaints}]]*/ 0, accent: false }
-        ];
-        const maxVal = Math.max(1, ...items.map(function (i) { return i.value; }));
-        const container = document.getElementById('activityChart');
-
-        items.forEach(function (item) {
-            const pct = item.value > 0 ? Math.max(4, Math.round((item.value / maxVal) * 100)) : 0;
-            const row = document.createElement('div');
-            row.className = 'bar-row';
-
-            const lbl = document.createElement('div');
-            lbl.className = 'bar-label';
-            lbl.textContent = item.label;
-
-            const track = document.createElement('div');
-            track.className = 'bar-track';
-
-            const fill = document.createElement('div');
-            fill.className = item.accent ? 'bar-fill bar-fill-accent' : 'bar-fill';
-            fill.style.width = pct + '%';
-            track.appendChild(fill);
-
-            const count = document.createElement('div');
-            count.className = 'bar-count';
-            count.textContent = item.value;
-
-            row.appendChild(lbl);
-            row.appendChild(track);
-            row.appendChild(count);
-            container.appendChild(row);
-        });
-    })();
-</script>
 </body>
 </html>
