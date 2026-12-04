@@ -1,45 +1,98 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Your Profile')}"></head>
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container-narrow">
-    <div class="page-header">
+<main class="page-wrap">
+    <div class="page-head">
         <div>
-            <h1>Your profile</h1>
-            <p class="subtitle">Keep your contact details and payment preference up to date.</p>
+            <span class="eyebrow">Settings</span>
+            <h1 class="page-title">Profile</h1>
         </div>
     </div>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="settings-grid">
+        <aside class="profile-aside">
+            <span class="avatar-circle avatar-circle-lg" th:text="${currentUserInitials}">U</span>
+            <div class="profile-name" th:text="${user.name}">User</div>
+            <div class="muted" th:text="${user.email}">email</div>
+            <div class="muted" th:if="${user.createdAt != null}"
+                 th:text="'Member since ' + ${#temporals.format(user.createdAt, 'MMM yyyy')}"></div>
+        </aside>
 
-    <div class="card">
-        <form th:action="@{/passenger/profile}" th:object="${profileForm}" method="post">
-            <div class="form-group">
-                <label>Email address</label>
-                <input type="text" class="form-control" th:value="${user.email}" disabled>
-            </div>
-            <div class="form-group">
-                <label for="name">Full name</label>
-                <input id="name" type="text" th:field="*{name}" class="form-control" required>
-                <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-            </div>
-            <div class="form-group">
-                <label for="phone">Phone number</label>
-                <input id="phone" type="text" th:field="*{phone}" class="form-control" required>
-                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
-            </div>
-            <div class="form-group">
-                <label for="preferredPayment">Preferred payment method</label>
-                <select id="preferredPayment" th:field="*{preferredPayment}" class="form-control">
-                    <option value="CASH">Cash</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Save changes</button>
-        </form>
+        <div class="settings-sections">
+            <section class="settings-section">
+                <div class="settings-section-head">
+                    <h2 class="section-title">Personal details</h2>
+                    <button type="button" class="btn btn-outline btn-sm" id="editPersonalBtn" onclick="togglePersonalEdit()">Edit</button>
+                </div>
+
+                <div id="personalReadView" class="detail-list">
+                    <div class="detail-pair">
+                        <span class="detail-k">Full name</span>
+                        <span class="detail-v" th:text="${user.name}">Name</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Phone</span>
+                        <span class="detail-v" th:text="${user.phone}">Phone</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Email</span>
+                        <span class="detail-v" th:text="${user.email}">Email</span>
+                    </div>
+                </div>
+
+                <form id="personalEditForm" th:action="@{/passenger/profile}" th:object="${profileForm}" method="post" class="settings-inline-form hidden">
+                    <input type="hidden" th:field="*{preferredPayment}">
+                    <div class="field">
+                        <label for="name">Full name</label>
+                        <input id="name" type="text" th:field="*{name}" class="input" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" type="text" th:field="*{phone}" class="input" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="togglePersonalEdit()">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="settings-section">
+                <div class="settings-section-head">
+                    <h2 class="section-title">Payment preference</h2>
+                </div>
+                <form th:action="@{/passenger/profile}" th:object="${profileForm}" method="post" class="settings-inline-form">
+                    <input type="hidden" th:field="*{name}">
+                    <input type="hidden" th:field="*{phone}">
+                    <div class="field">
+                        <label for="preferredPayment">Method</label>
+                        <select id="preferredPayment" th:field="*{preferredPayment}" class="select">
+                            <option value="CASH">Cash</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                </form>
+            </section>
+        </div>
     </div>
 </main>
+
+<script>
+    function togglePersonalEdit() {
+        const readView = document.getElementById('personalReadView');
+        const editForm = document.getElementById('personalEditForm');
+        const btn = document.getElementById('editPersonalBtn');
+        const editing = editForm.classList.toggle('hidden');
+        readView.classList.toggle('hidden', !editing);
+        btn.classList.toggle('hidden', !editing);
+    }
+</script>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>

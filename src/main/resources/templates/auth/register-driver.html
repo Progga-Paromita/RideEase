@@ -1,92 +1,110 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Apply to Drive')}"></head>
+<head th:replace="~{fragments/layout :: head('Driver application')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container-narrow" style="max-width:680px;">
-    <div class="card">
-        <h1 style="margin-bottom:0.4rem;">Apply to drive with RideEase</h1>
-        <p class="subtitle" style="margin-bottom:1.25rem;">Fill out your personal and vehicle details. Our team will review your application promptly.</p>
+<div class="auth-split">
+    <aside class="auth-brand-panel">
+        <a class="wordmark" th:href="@{/}">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span>RideEase</span>
+        </a>
+        <div class="auth-brand-copy">
+            <p class="auth-brand-headline">Drive on your own schedule.</p>
+        </div>
+        <span class="auth-brand-foot">Applications reviewed before activation</span>
+    </aside>
 
-        <div th:replace="~{fragments/layout :: alerts}"></div>
-
-        <form th:action="@{/register/driver}" th:object="${form}" method="post">
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="name">Full name</label>
-                    <input id="name" type="text" th:field="*{name}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="phone">Phone number</label>
-                    <input id="phone" type="text" th:field="*{phone}" class="form-control" required placeholder="017XXXXXXXX">
-                    <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
-                </div>
+    <main class="auth-form-panel">
+        <div class="auth-form-inner auth-form-inner-wide">
+            <div class="auth-form-head">
+                <span class="eyebrow">Driver</span>
+                <h1 class="page-title">Driver application</h1>
             </div>
 
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="email">Email address</label>
-                    <input id="email" type="email" th:field="*{email}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            <div th:if="${errorMessage}" class="inline-error" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/register/driver}" th:object="${form}" method="post">
+                <div class="form-section-group">
+                    <span class="eyebrow">Personal</span>
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="name">Full name</label>
+                            <input id="name" type="text" th:field="*{name}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="phone">Phone</label>
+                            <input id="phone" type="text" th:field="*{phone}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input id="email" type="email" th:field="*{email}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="password">Password</label>
+                            <input id="password" type="password" th:field="*{password}" class="input" required>
+                            <span class="field-hint">At least 6 characters.</span>
+                            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                        </div>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input id="password" type="password" th:field="*{password}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+                <div class="form-section-group">
+                    <span class="eyebrow">Vehicle</span>
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="vehicleType">Vehicle type</label>
+                            <select id="vehicleType" th:field="*{vehicleType}" class="select" required>
+                                <option th:each="vt : ${vehicleTypes}" th:value="${vt}" th:text="${vt.friendlyText}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="seatCount">Seats</label>
+                            <input id="seatCount" type="number" min="1" max="10" th:field="*{seatCount}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('seatCount')}" th:errors="*{seatCount}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="vehicleModel">Model</label>
+                            <input id="vehicleModel" type="text" th:field="*{vehicleModel}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('vehicleModel')}" th:errors="*{vehicleModel}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="plateNumber">Plate number</label>
+                            <input id="plateNumber" type="text" th:field="*{plateNumber}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}"></span>
+                        </div>
+                    </div>
                 </div>
+
+                <div class="form-section-group">
+                    <span class="eyebrow">Documents</span>
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="licenseNumber">Driving license</label>
+                            <input id="licenseNumber" type="text" th:field="*{licenseNumber}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></span>
+                        </div>
+                        <div class="field">
+                            <label for="nationalId">National ID</label>
+                            <input id="nationalId" type="text" th:field="*{nationalId}" class="input" required>
+                            <span class="field-error" th:if="${#fields.hasErrors('nationalId')}" th:errors="*{nationalId}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Submit application</button>
+            </form>
+
+            <div class="auth-foot-link">
+                <span>Already applied? </span>
+                <a th:href="@{/login(type='driver')}">Sign in</a>
             </div>
-
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="licenseNumber">Driving license number</label>
-                    <input id="licenseNumber" type="text" th:field="*{licenseNumber}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="nationalId">National ID number</label>
-                    <input id="nationalId" type="text" th:field="*{nationalId}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('nationalId')}" th:errors="*{nationalId}"></div>
-                </div>
-            </div>
-
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="vehicleType">Vehicle type</label>
-                    <select id="vehicleType" th:field="*{vehicleType}" class="form-control" required>
-                        <option th:each="vt : ${vehicleTypes}" th:value="${vt}" th:text="${vt.friendlyText}"></option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="seatCount">Passenger seat count</label>
-                    <input id="seatCount" type="number" min="1" max="10" th:field="*{seatCount}" class="form-control" required>
-                    <div class="field-error" th:if="${#fields.hasErrors('seatCount')}" th:errors="*{seatCount}"></div>
-                </div>
-            </div>
-
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="vehicleModel">Vehicle model</label>
-                    <input id="vehicleModel" type="text" th:field="*{vehicleModel}" class="form-control" required placeholder="e.g. Yamaha FZ / Toyota Axio">
-                    <div class="field-error" th:if="${#fields.hasErrors('vehicleModel')}" th:errors="*{vehicleModel}"></div>
-                </div>
-                <div class="form-group">
-                    <label for="plateNumber">Plate number</label>
-                    <input id="plateNumber" type="text" th:field="*{plateNumber}" class="form-control" required placeholder="KHULNA-GA-11-XXXX">
-                    <div class="field-error" th:if="${#fields.hasErrors('plateNumber')}" th:errors="*{plateNumber}"></div>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Submit driver application</button>
-        </form>
-
-        <p class="subtitle" style="margin-top:1.2rem;text-align:center;">
-            Already have an account? <a th:href="@{/login(portal='driver')}" style="font-weight:700;">Sign in.</a>
-        </p>
-    </div>
-</main>
-
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </main>
+</div>
 </body>
 </html>

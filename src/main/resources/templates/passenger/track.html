@@ -1,134 +1,143 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Track Your Trip')}"></head>
+<head th:replace="~{fragments/layout :: head('Trip status')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toasts}"></div>
 
-<main class="container" style="max-width:820px;">
-    <div class="page-header">
+<main class="page-wrap">
+    <div class="page-head">
         <div>
-            <h1>Your trip details</h1>
-            <p class="subtitle" id="liveHint"
-               th:if="${ride.status.name() == 'PENDING' or ride.status.name() == 'ACCEPTED' or ride.status.name() == 'IN_TRANSIT'}">
-                This page refreshes automatically every few seconds.
-            </p>
+            <span class="eyebrow">Trip</span>
+            <h1 class="page-title" th:text="${ride.pickupPlaceName + ' to ' + ride.dropoffPlaceName}">Trip</h1>
         </div>
-        <a class="btn btn-outline btn-sm" th:href="@{/passenger/trips}">Your trips</a>
+        <a class="btn btn-outline btn-sm" th:href="@{/passenger/trips}">All trips</a>
     </div>
 
-    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="track-grid">
+        <div>
+            <div th:if="${ride.status.name() == 'CANCELLED'}" class="inline-error">
+                <span th:text="${ride.cancelReason != null ? 'Cancelled — ' + ride.cancelReason : 'Cancelled'}">Cancelled</span>
+            </div>
 
-    <div class="card">
-        <div class="page-header" style="margin-bottom:0.75rem;">
-            <div>
-                <h2 style="margin-bottom:0.2rem;">
-                    <span th:text="${ride.pickupPlaceName}">Pickup</span>
-                    &rarr;
-                    <span th:text="${ride.dropoffPlaceName}">Drop-off</span>
-                </h2>
-                <p class="subtitle">
-                    <span th:text="${ride.vehicleLabel}">Car</span> &middot;
-                    <span th:text="${ride.distanceKm} + ' km'">0 km</span> &middot;
-                    <strong>Tk <span th:text="${ride.fare}">0.00</span></strong>
-                </p>
-            </div>
-            <span class="badge"
-                  th:classappend="${ride.status.name() == 'COMPLETED' ? 'badge-success' : (ride.status.name() == 'CANCELLED' ? 'badge-danger' : 'badge-info')}"
-                  th:text="${ride.statusText}">Waiting for a driver</span>
-        </div>
+            <ol class="timeline" th:if="${ride.status.name() != 'CANCELLED'}">
+                <li class="timeline-step"
+                    th:classappend="${ride.status.name() == 'PENDING' ? 'current' : 'done'}">
+                    <span class="timeline-dot"></span>
+                    <div class="timeline-label">Waiting for a driver</div>
+                    <div class="timeline-meta" th:text="${#temporals.format(ride.requestedAt, 'dd MMM, hh:mm a')}"></div>
+                </li>
+                <li class="timeline-step"
+                    th:classappend="${ride.status.name() == 'ACCEPTED' ? 'current' : (ride.status.name() == 'IN_TRANSIT' or ride.status.name() == 'COMPLETED' ? 'done' : '')}">
+                    <span class="timeline-dot"></span>
+                    <div class="timeline-label">Driver accepted</div>
+                    <div class="timeline-meta" th:if="${ride.acceptedAt != null}" th:text="${#temporals.format(ride.acceptedAt, 'hh:mm a')}"></div>
+                </li>
+                <li class="timeline-step"
+                    th:classappend="${ride.status.name() == 'IN_TRANSIT' ? 'current' : (ride.status.name() == 'COMPLETED' ? 'done' : '')}">
+                    <span class="timeline-dot"></span>
+                    <div class="timeline-label">On the trip</div>
+                    <div class="timeline-meta" th:if="${ride.startedAt != null}" th:text="${#temporals.format(ride.startedAt, 'hh:mm a')}"></div>
+                </li>
+                <li class="timeline-step"
+                    th:classappend="${ride.status.name() == 'COMPLETED' ? 'current done' : ''}">
+                    <span class="timeline-dot"></span>
+                    <div class="timeline-label">Completed</div>
+                    <div class="timeline-meta" th:if="${ride.completedAt != null}" th:text="${#temporals.format(ride.completedAt, 'hh:mm a')}"></div>
+                </li>
+            </ol>
 
-        <div class="status-steps" th:if="${ride.status.name() != 'CANCELLED'}">
-            <div class="step-pill"
-                 th:classappend="${ride.status.name() == 'PENDING' ? 'active' : 'done'}">
-                Waiting for a driver
-            </div>
-            <div class="step-pill"
-                 th:classappend="${ride.status.name() == 'ACCEPTED' ? 'active' : (ride.status.name() == 'IN_TRANSIT' or ride.status.name() == 'COMPLETED' ? 'done' : '')}">
-                Driver accepted
-            </div>
-            <div class="step-pill"
-                 th:classappend="${ride.status.name() == 'IN_TRANSIT' ? 'active' : (ride.status.name() == 'COMPLETED' ? 'done' : '')}">
-                On the trip
-            </div>
-            <div class="step-pill"
-                 th:classappend="${ride.status.name() == 'COMPLETED' ? 'active' : ''}">
-                Completed
-            </div>
-        </div>
-
-        <div class="alert alert-danger" th:if="${ride.status.name() == 'CANCELLED'}">
-            <strong>Cancelled</strong>
-            <span th:if="${ride.cancelReason != null}"> &mdash; <span th:text="${ride.cancelReason}"></span></span>
-        </div>
-
-        <div th:if="${ride.driverName != null}" style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e2e8f0;">
-            <h3>Your driver</h3>
-            <p>
-                <strong th:text="${ride.driverName}">Driver</strong>
-                &middot; Phone: <span th:text="${ride.driverPhone}"></span>
-                <span th:if="${ride.vehicleModel != null}">
-                    &middot; <span th:text="${ride.vehicleModel}"></span> (<span th:text="${ride.plateNumber}"></span>)
-                </span>
-            </p>
-        </div>
-    </div>
-
-    <div class="card" th:if="${ride.status.name() == 'PENDING' or ride.status.name() == 'ACCEPTED'}">
-        <h2>Need to cancel this ride?</h2>
-        <p class="subtitle" style="margin-bottom:0.85rem;">You can cancel before pickup. Please let us know why.</p>
-        <form th:action="@{/passenger/track/{id}/cancel(id=${ride.id})}" method="post">
-            <div class="form-group">
-                <label for="cancelReason">Reason for cancelling</label>
-                <input id="cancelReason" name="reason" type="text" class="form-control" required
-                       placeholder="e.g. Change of plans">
-            </div>
-            <button type="submit" class="btn btn-danger btn-sm">Cancel ride</button>
-        </form>
-    </div>
-
-    <div class="grid grid-2" th:if="${ride.status.name() == 'COMPLETED'}">
-        <div class="card">
-            <h2>Cash payment</h2>
-            <div th:if="${ride.paid}">
-                <span class="badge badge-success">Paid with Cash</span>
-                <p class="subtitle" style="margin-top:0.5rem;">Thank you! Your cash payment of Tk <span th:text="${ride.fare}"></span> is complete.</p>
-            </div>
-            <div th:if="${!ride.paid}">
-                <p class="subtitle" style="margin-bottom:0.9rem;">Please hand <strong>Tk <span th:text="${ride.fare}"></span></strong> in cash to your driver and confirm below.</p>
-                <form th:action="@{/passenger/track/{id}/pay(id=${ride.id})}" method="post">
-                    <button type="submit" class="btn btn-primary">Pay with Cash (Mark as paid)</button>
+            <div class="section-spacer" th:if="${ride.status.name() == 'PENDING' or ride.status.name() == 'ACCEPTED'}">
+                <form th:action="@{/passenger/track/{id}/cancel(id=${ride.id})}" method="post" class="settings-inline-form">
+                    <div class="field">
+                        <label for="cancelReason">Cancellation reason</label>
+                        <input id="cancelReason" name="reason" type="text" class="input" required placeholder="Required to cancel">
+                    </div>
+                    <button type="submit" class="btn btn-outline btn-sm">Cancel ride</button>
                 </form>
             </div>
         </div>
 
-        <div class="card">
-            <h2>Rate your driver</h2>
-            <div th:if="${ride.rated}">
-                <span class="badge badge-info" th:text="${ride.ratingStars + ' / 5 stars'}">5 / 5 stars</span>
-                <p class="subtitle" style="margin-top:0.5rem;" th:if="${ride.ratingComment != null and !ride.ratingComment.isEmpty()}"
-                   th:text="${ride.ratingComment}"></p>
+        <aside>
+            <div class="detail-panel">
+                <span class="eyebrow">Details</span>
+                <div class="detail-list">
+                    <div class="detail-pair">
+                        <span class="detail-k">Status</span>
+                        <span class="detail-v">
+                            <span class="pill"
+                                  th:classappend="${ride.status.name() == 'COMPLETED' ? ' pill-completed' : (ride.status.name() == 'CANCELLED' ? ' pill-cancelled' : '')}"
+                                  th:text="${ride.statusText}">Status</span>
+                        </span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Vehicle</span>
+                        <span class="detail-v" th:text="${ride.vehicleLabel}">Car</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Distance</span>
+                        <span class="detail-v" th:text="${ride.distanceKm + ' km'}">0 km</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Fare</span>
+                        <span class="detail-v num-accent" th:text="'Tk ' + ${ride.fare}">Tk 0.00</span>
+                    </div>
+                </div>
             </div>
-            <div th:if="${!ride.rated}">
-                <form th:action="@{/passenger/track/{id}/rate(id=${ride.id})}" method="post">
-                    <div class="form-group">
-                        <label for="stars">Rating</label>
-                        <select id="stars" name="stars" class="form-control" required>
-                            <option value="5">5 Stars &mdash; Excellent</option>
-                            <option value="4">4 Stars &mdash; Good</option>
-                            <option value="3">3 Stars &mdash; Okay</option>
-                            <option value="2">2 Stars &mdash; Below expectations</option>
-                            <option value="1">1 Star &mdash; Poor</option>
+
+            <div class="detail-panel" th:if="${ride.driverName != null}">
+                <span class="eyebrow">Driver</span>
+                <div class="detail-list">
+                    <div class="detail-pair">
+                        <span class="detail-k">Name</span>
+                        <span class="detail-v" th:text="${ride.driverName}">Driver</span>
+                    </div>
+                    <div class="detail-pair">
+                        <span class="detail-k">Phone</span>
+                        <span class="detail-v" th:text="${ride.driverPhone}">Phone</span>
+                    </div>
+                    <div class="detail-pair" th:if="${ride.vehicleModel != null}">
+                        <span class="detail-k">Vehicle</span>
+                        <span class="detail-v" th:text="${ride.vehicleModel + ' (' + ride.plateNumber + ')'}">Model</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-panel" th:if="${ride.status.name() == 'COMPLETED'}">
+                <span class="eyebrow">Cash payment</span>
+                <div th:if="${ride.paid}">
+                    <span class="pill pill-completed">Paid</span>
+                </div>
+                <form th:if="${!ride.paid}" th:action="@{/passenger/track/{id}/pay(id=${ride.id})}" method="post">
+                    <button type="submit" class="btn btn-primary btn-full">Pay cash</button>
+                </form>
+            </div>
+
+            <div class="detail-panel" th:if="${ride.status.name() == 'COMPLETED'}">
+                <span class="eyebrow">Driver rating</span>
+                <div th:if="${ride.rated}">
+                    <strong th:text="${ride.ratingStars + ' / 5'}">5 / 5</strong>
+                    <p class="muted" th:if="${ride.ratingComment != null and !ride.ratingComment.isEmpty()}" th:text="${ride.ratingComment}"></p>
+                </div>
+                <form th:if="${!ride.rated}" th:action="@{/passenger/track/{id}/rate(id=${ride.id})}" method="post">
+                    <div class="field">
+                        <label for="stars">Stars</label>
+                        <select id="stars" name="stars" class="select" required>
+                            <option value="5">5</option>
+                            <option value="4">4</option>
+                            <option value="3">3</option>
+                            <option value="2">2</option>
+                            <option value="1">1</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="comment">Your comment</label>
-                        <textarea id="comment" name="comment" rows="2" class="form-control"
-                                  placeholder="How was your trip?" required></textarea>
+                    <div class="field">
+                        <label for="comment">Comment</label>
+                        <textarea id="comment" name="comment" class="textarea" required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Submit review</button>
+                    <button type="submit" class="btn btn-primary btn-full">Submit rating</button>
                 </form>
             </div>
-        </div>
+        </aside>
     </div>
 </main>
 

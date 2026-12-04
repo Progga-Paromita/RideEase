@@ -1,11 +1,10 @@
 package com.kuet.rideease.web;
 
-import com.kuet.rideease.dto.ComplaintDto;
 import com.kuet.rideease.dto.DriverDto;
 import com.kuet.rideease.dto.PlaceDto;
 import com.kuet.rideease.dto.PricingSettingsDto;
+import com.kuet.rideease.dto.UserDto;
 import com.kuet.rideease.entity.ApprovalStatus;
-import com.kuet.rideease.entity.ComplaintStatus;
 import com.kuet.rideease.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,44 +14,40 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminWebController {
 
-    private final StatisticsService statisticsService;
     private final UserService userService;
     private final DriverService driverService;
     private final PricingService pricingService;
     private final PlaceService placeService;
-    private final ComplaintService complaintService;
 
-    @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        model.addAttribute("stats", statisticsService.getDashboardStatistics());
-        return "admin/dashboard";
-    }
-
-    @GetMapping("/users")
-    public String users(Model model) {
-        model.addAttribute("users", userService.getAllUsers());
-        return "admin/users";
+    @GetMapping({"", "/", "/dashboard"})
+    public String dashboardRedirect() {
+        return "redirect:/admin/drivers";
     }
 
     @PostMapping("/users/{id}/status")
     public String updateUserStatus(@PathVariable Long id,
                                    @RequestParam boolean active,
+                                   @RequestParam(required = false, defaultValue = "/admin/drivers") String returnTo,
                                    RedirectAttributes redirectAttributes) {
         userService.updateAccountStatus(id, active);
         redirectAttributes.addFlashAttribute("successMessage",
                 active ? "Account reactivated." : "Account paused.");
-        return "redirect:/admin/users";
+        String safeTarget = returnTo.startsWith("/admin/") ? returnTo : "/admin/drivers";
+        return "redirect:" + safeTarget;
     }
 
     @GetMapping("/drivers")
-    public String drivers(Model model) {
+    public String drivers(@RequestParam(required = false) String accountQuery, Model model) {
         model.addAttribute("pendingDrivers", driverService.getPendingDrivers());
         model.addAttribute("allDrivers", driverService.getAllDrivers());
+        applyAccountSearch(accountQuery, model);
         return "admin/drivers";
     }
 
@@ -61,7 +56,7 @@ public class AdminWebController {
         driverService.updateApproval(id, DriverDto.ApprovalRequest.builder()
                 .status(ApprovalStatus.APPROVED)
                 .build());
-        redirectAttributes.addFlashAttribute("successMessage", "Driver application approved.");
+        redirectAttributes.addFlashAttribute("successMessage", "Driver approved.");
         return "redirect:/admin/drivers";
     }
 
@@ -74,7 +69,7 @@ public class AdminWebController {
                     .status(ApprovalStatus.REJECTED)
                     .reason(reason)
                     .build());
-            redirectAttributes.addFlashAttribute("successMessage", "Driver application declined.");
+            redirectAttributes.addFlashAttribute("successMessage", "Application declined.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -106,7 +101,7 @@ public class AdminWebController {
             return "admin/prices";
         }
         pricingService.updatePricingSettings(form);
-        redirectAttributes.addFlashAttribute("successMessage", "Fare and commission prices updated.");
+        redirectAttributes.addFlashAttribute("successMessage", "Prices saved.");
         return "redirect:/admin/prices";
     }
 
@@ -141,7 +136,7 @@ public class AdminWebController {
         }
         try {
             placeService.createPlace(form);
-            redirectAttributes.addFlashAttribute("successMessage", "New place added.");
+            redirectAttributes.addFlashAttribute("successMessage", "Place added.");
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -154,7 +149,7 @@ public class AdminWebController {
                               BindingResult bindingResult,
                               RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Please check the place name and coordinates.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Check place name and coordinates.");
             return "redirect:/admin/places?editId=" + id;
         }
         try {
@@ -177,26 +172,21 @@ public class AdminWebController {
         return "redirect:/admin/places";
     }
 
-    @GetMapping("/complaints")
-    public String complaints(@RequestParam(required = false) Long openId, Model model) {
-        model.addAttribute("complaints", complaintService.getComplaintsForCurrentUser());
-        if (openId != null) {
-            model.addAttribute("selectedComplaint", complaintService.getComplaintById(openId));
+    private void applyAccountSearch(String accountQuery, Model model) {
+        model.addAttribute("accountSearchPerformed", false);
+        if (accountQuery == null || accountQuery.isBlank()) {
+            return;
         }
-        return "admin/complaints";
-    }
-
-    @PostMapping("/complaints/{id}/reply")
-    public String replyComplaint(@PathVariable Long id,
-                                 @RequestParam String adminReply,
-                                 @RequestParam(defaultValue = "true") boolean markResolved,
-                                 RedirectAttributes redirectAttributes) {
-        complaintService.updateComplaint(id, ComplaintDto.UpdateRequest.builder()
-                .adminReply(adminReply)
-                .status(markResolved ? ComplaintStatus.RESOLVED : ComplaintStatus.OPEN)
-                .build());
-        redirectAttributes.addFlashAttribute("successMessage",
-                markResolved ? "Reply sent and message marked as resolved." : "Reply saved.");
-        return "redirect:/admin/complaints?openId=" + id;
+        String q = accountQuery.trim().toLowerCase();
+        model.addAttribute("accountQuery", accountQuery.trim());
+        UserDto match = userService.getAllUsers().stream()
+                .filter(u -> u.getUserTypes() == null || !u.getUserTypes().contains("Admin"))
+                .filter(u -> (u.getName() != null && u.getName().toLowerCase().contains(q))
+                        || (u.getEmail() != null && u.getEmail().toLowerCase().contains(q))
+                        || (u.getPhone() != null && u.getPhone().toLowerCase().contains(q)))
+                .findFirst()
+                .orElse(null);
+        model.addAttribute("searchedAccount", match);
+        model.addAttribute("accountSearchPerformed", true);
     }
 }

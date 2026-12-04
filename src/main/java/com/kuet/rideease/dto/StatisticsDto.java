@@ -21,5 +21,4 @@ public class StatisticsDto {
     private long totalPassengers;
     private long totalDrivers;
     private long pendingDriverApplications;
-    private long openComplaints;
 }
