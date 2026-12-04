@@ -43,9 +43,6 @@
             <div th:if="${param.wrongType != null and param.wrongType[0] == 'admin'}" class="inline-error">
                 This account is not an admin account.
             </div>
-            <div th:if="${param.logout}" class="inline-notice">
-                Signed out.
-            </div>
 
             <form th:action="@{/login}" method="post">
                 <input type="hidden" id="loginTypeInput" name="loginType" value="passenger">
