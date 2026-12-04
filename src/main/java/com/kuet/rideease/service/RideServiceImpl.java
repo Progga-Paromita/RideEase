@@ -261,19 +261,19 @@ public class RideServiceImpl implements RideService {
     }
 
     private void handleStartTrip(Ride ride, User actor) {
-        requireAssignedDriverOrAdmin(ride, actor);
         if (ride.getStatus() != RideStatus.ACCEPTED) {
             throw new InvalidRideStateException("Trip can only be started after a driver has accepted it.");
         }
+        requireAssignedDriverOrAdmin(ride, actor);
         ride.setStatus(RideStatus.IN_TRANSIT);
         ride.setStartedAt(LocalDateTime.now());
     }
 
     private void handleCompleteTrip(Ride ride, User actor) {
-        requireAssignedDriverOrAdmin(ride, actor);
         if (ride.getStatus() != RideStatus.IN_TRANSIT) {
             throw new InvalidRideStateException("Trip can only be completed while on the way.");
         }
+        requireAssignedDriverOrAdmin(ride, actor);
         ride.setStatus(RideStatus.COMPLETED);
         ride.setCompletedAt(LocalDateTime.now());
     }

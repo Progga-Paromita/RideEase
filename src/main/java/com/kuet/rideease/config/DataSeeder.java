@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Slf4j
@@ -42,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
                     .preferredPayment(PaymentMethod.CASH)
                     .active(true)
                     .createdAt(LocalDateTime.now())
-                    .roles(Set.of(adminRole))
+                    .roles(new HashSet<>(Set.of(adminRole)))
                     .build());
             log.info("Seeded demo admin account: admin@rideease.com");
         }
@@ -56,7 +57,7 @@ public class DataSeeder implements CommandLineRunner {
                     .preferredPayment(PaymentMethod.CASH)
                     .active(true)
                     .createdAt(LocalDateTime.now())
-                    .roles(Set.of(passengerRole))
+                    .roles(new HashSet<>(Set.of(passengerRole)))
                     .build());
             log.info("Seeded demo passenger account: passenger@rideease.com");
         }
@@ -70,7 +71,7 @@ public class DataSeeder implements CommandLineRunner {
                     .preferredPayment(PaymentMethod.CASH)
                     .active(true)
                     .createdAt(LocalDateTime.now())
-                    .roles(Set.of(driverRole))
+                    .roles(new HashSet<>(Set.of(driverRole)))
                     .build());
 
             DriverProfile profile = DriverProfile.builder()
